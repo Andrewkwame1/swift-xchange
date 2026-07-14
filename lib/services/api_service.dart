@@ -2,30 +2,32 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  static const String _baseUrl = 'https://api.frankfurter.dev';
+  static const String _baseUrl = 'https://api.frankfurter.dev/v1';
 
   final http.Client _httpClient;
 
   ApiService({http.Client? httpClient})
-      : _httpClient = httpClient ?? http.Client();
+    : _httpClient = httpClient ?? http.Client();
 
   Future<Map<String, double>> getLatestRates({
     required String base,
     List<String>? symbols,
   }) async {
-    final queryParams = <String, String>{};
+    final queryParams = <String, String>{'base': base};
     if (symbols != null && symbols.isNotEmpty) {
       queryParams['symbols'] = symbols.join(',');
     }
 
-    final uri =
-        Uri.parse('$_baseUrl/latest?base=$base').replace(queryParameters: queryParams);
+    final uri = Uri.parse(
+      '$_baseUrl/latest',
+    ).replace(queryParameters: queryParams);
     final response = await _httpClient.get(uri);
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
-      final rates = (data['rates'] as Map<String, dynamic>)
-          .map((key, value) => MapEntry(key, (value as num).toDouble()));
+      final rates = (data['rates'] as Map<String, dynamic>).map(
+        (key, value) => MapEntry(key, (value as num).toDouble()),
+      );
       return rates;
     } else {
       throw Exception('Failed to fetch latest rates: ${response.statusCode}');
@@ -55,7 +57,8 @@ class ApiService {
         '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
 
     final uri = Uri.parse(
-        '$_baseUrl/$startStr..$endStr?base=$base&symbols=$target');
+      '$_baseUrl/$startStr..$endStr?base=$base&symbols=$target',
+    );
     final response = await _httpClient.get(uri);
 
     if (response.statusCode == 200) {
@@ -75,7 +78,8 @@ class ApiService {
       return ratesMap;
     } else {
       throw Exception(
-          'Failed to fetch historical rates: ${response.statusCode}');
+        'Failed to fetch historical rates: ${response.statusCode}',
+      );
     }
   }
 }

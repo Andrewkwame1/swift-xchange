@@ -112,9 +112,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Text(
-                          '\$',
-                          style: TextStyle(
+                        Text(
+                          state.fromCurrencyObj?.symbol ?? '\u0024',
+                          style: const TextStyle(
                             color: Color(0xFFEAF3EC),
                             fontSize: 32,
                             fontWeight: FontWeight.bold,

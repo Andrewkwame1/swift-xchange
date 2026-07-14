@@ -5,9 +5,9 @@ A modern Flutter currency converter with live exchange rates, conversion history
 ## Features
 
 - **Live Currency Conversion** — real-time rates from the Frankfurter API
-- **40 Currencies** — USD, EUR, GBP, JPY, and 36 more with flag emojis
+- **41 Currencies** — USD, EUR, GBP, JPY, GHS, and 36 more with flag emojis
 - **Currency Picker** — searchable bottom sheet modal with Popular currencies section
-- **Conversion History** — locally saved records grouped by Today/Yesterday, swipe-to-delete
+- **Conversion History** — locally saved records grouped by Today/Yesterday, swipe-to-delete, with search filtering
 - **Trend Charts** — interactive line chart (7/30/90 day + 1 year periods) with Market Sentiment
 - **Offline Support** — Hive-based local storage persists history across sessions
 
@@ -15,8 +15,8 @@ A modern Flutter currency converter with live exchange rates, conversion history
 
 Built with Google's "Quiet Precision" design system featuring:
 
-- **Dark Theme (Navy)** — `#1E2B36` background for Home/Converter screens
-- **Light Theme (Sage)** — `#DCEBDD` background for History/Trends/Pickers
+- **Dark Theme (Navy)** — `#1E2B36` background used consistently across all screens
+- **Surface Colors** — `#2A3B47` cards, `#3D5060` accents, `#8CA3AE` secondary text
 - **Typography** — Poppins font family with hero numerals (48px/800 weight)
 - **Shapes** — Pill-shaped buttons, 20px rounded cards, circular icons
 - **Neutral Tones** — No red/green semantic colors; directional indicators use surface contrast
@@ -32,7 +32,7 @@ Built with Google's "Quiet Precision" design system featuring:
 | Date Formatting | intl |
 | Unique IDs | uuid |
 
-**API:** [Frankfurter](https://www.frankfurter.dev) — free, no API key required, no rate limits. Data sourced from the European Central Bank.
+**API:** [Frankfurter](https://www.frankfurter.dev) (`/v1` prefix required) — free, no API key required, no rate limits. Data sourced from the European Central Bank.
 
 ## Architecture
 
@@ -68,9 +68,9 @@ lib/
 │   └── trend_viewmodel.dart         # Manages historical rate data + chart state
 ├── screens/                         # Pure UI — reads ViewModel state, dispatches events
 │   ├── home_screen.dart             # Main converter screen (dark navy theme, Currency?-typed _CurrencyCard)
-│   ├── currency_picker_screen.dart  # Searchable currency picker (light sage theme)
-│   ├── history_screen.dart          # Conversion history with time grouping (light sage theme)
-│   └── trend_screen.dart            # Line chart with period selector (light sage theme)
+│   ├── currency_picker_screen.dart  # Searchable currency picker (light sage theme bottom sheet)
+│   ├── history_screen.dart          # Conversion history with search, time grouping, menu/settings dialogs (dark theme)
+│   └── trend_screen.dart            # Line chart with period selector, menu/settings dialogs (dark theme)
 └── main.dart                        # App entry, dependency wiring, navigation
 ```
 
@@ -94,20 +94,22 @@ lib/
 - Pill-shaped "Convert" button
 
 ### History
-- Light sage theme (`#DCEBDD`)
+- Dark navy theme (`#1E2B36`) matching the converter
 - Records grouped by Today / Yesterday / Older
 - Weekly Volume visualization (MTWTFSS dots)
 - Swipe-to-delete with confirmation dialog
-- Search and delete icons in header
+- Working search button with real-time filtering
+- Working menu and settings buttons
 
 ### Trends
-- Light sage theme with `USD / EUR` pair header
+- Dark navy theme with `USD / EUR` pair header
 - Rate with percentage change pill
 - Period chips: 7D, 30D, 90D, 1Y
 - Interactive line chart with tooltips
 - Low/High (24h) values
 - Market Sentiment indicator (Bullish/Bearish)
-- "Set Rate Alert" button
+- Working "Set Rate Alert" button
+- Working menu and settings buttons
 
 ### Currency Picker
 - Light sage theme bottom sheet
@@ -183,11 +185,11 @@ flutter build ios    # iOS
 
 ## API Reference
 
-**Frankfurter API** — `https://api.frankfurter.dev`
+**Frankfurter API** — `https://api.frankfurter.dev/v1`
 
 | Endpoint | Description |
 |---|---|
-| `GET /latest?base={from}&symbols={to}` | Latest exchange rate |
-| `GET /{start}..{end}?base={from}&symbols={to}` | Historical rate range |
+| `GET /v1/latest?base={from}&symbols={to}` | Latest exchange rate |
+| `GET /v1/{start}..{end}?base={from}&symbols={to}` | Historical rate range |
 
-No authentication required. No rate limits.
+No authentication required. No rate limits. The `/v1` prefix is required — requests without it return 404.
