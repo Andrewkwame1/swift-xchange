@@ -21,8 +21,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _amountController =
-      TextEditingController(text: '1.00');
+  final TextEditingController _amountController = TextEditingController(
+    text: '1.00',
+  );
 
   @override
   void dispose() {
@@ -131,9 +132,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: TextField(
                             controller: _amountController,
-                            keyboardType:
-                                const TextInputType.numberWithOptions(
-                                    decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                             style: TextStyle(
                               color: colors.textPrimary,
                               fontSize: 32,
@@ -165,7 +166,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (state.rate > 0)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: colors.surface,
                         borderRadius: BorderRadius.circular(20),
@@ -234,8 +237,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     result: state.isLoading
                         ? null
                         : state.hasError
-                            ? null
-                            : _formatResult(state.result),
+                        ? null
+                        : _formatResult(state.result),
                     isLoading: state.isLoading,
                     hasError: state.hasError,
                     errorMessage: state.errorMessage,
@@ -257,10 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Last updated: 1m ago',
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: colors.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 12),
 
@@ -273,25 +273,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Column(
                       children: [
-                        _RateRow(
-                          label: 'Type',
-                          value: 'Rate',
-                          isHeader: true,
-                        ),
+                        _RateRow(label: 'Type', value: 'Rate', isHeader: true),
                         Divider(color: colors.divider, height: 20),
                         _RateRow(
                           label: 'Our Buy Price',
                           value: state.rate > 0
-                              ? NumberFormat('#,##0.####')
-                                  .format(state.rate * 1.012)
+                              ? NumberFormat(
+                                  '#,##0.####',
+                                ).format(state.rate * 1.012)
                               : '\u2014',
                         ),
                         const SizedBox(height: 12),
                         _RateRow(
                           label: 'Our Sell Price',
                           value: state.rate > 0
-                              ? NumberFormat('#,##0.####')
-                                  .format(state.rate * 0.988)
+                              ? NumberFormat(
+                                  '#,##0.####',
+                                ).format(state.rate * 0.988)
                               : '\u2014',
                         ),
                         const SizedBox(height: 12),
@@ -323,22 +321,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: ElevatedButton(
                       onPressed: state.canSave
                           ? () async {
-                              final messenger =
-                                  ScaffoldMessenger.of(context);
+                              final messenger = ScaffoldMessenger.of(context);
                               await vm.saveConversion();
                               if (mounted) {
                                 messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(
                                       'Conversion saved to history',
-                                      style: TextStyle(
-                                          color: colors.scaffold),
+                                      style: TextStyle(color: colors.scaffold),
                                     ),
                                     backgroundColor: colors.textPrimary,
                                     behavior: SnackBarBehavior.floating,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                   ),
                                 );
@@ -511,10 +506,7 @@ class _ResultCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     errorMessage ?? 'Conversion failed',
-                    style: TextStyle(
-                      color: colors.textSecondary,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: colors.textSecondary, fontSize: 14),
                   ),
                 ),
               ],

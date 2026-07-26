@@ -4,17 +4,16 @@ class FakeCurrencyRepository implements CurrencyRepository {
   final Map<String, double> _rates;
   bool shouldFail;
 
-  FakeCurrencyRepository({
-    Map<String, double>? rates,
-    this.shouldFail = false,
-  }) : _rates = rates ??
-            const {
-              'EUR': 0.92,
-              'GBP': 0.79,
-              'JPY': 149.5,
-              'CAD': 1.36,
-              'AUD': 1.53,
-            };
+  FakeCurrencyRepository({Map<String, double>? rates, this.shouldFail = false})
+    : _rates =
+          rates ??
+          const {
+            'EUR': 0.92,
+            'GBP': 0.79,
+            'JPY': 149.5,
+            'CAD': 1.36,
+            'AUD': 1.53,
+          };
 
   @override
   Future<double> getConversionRate({

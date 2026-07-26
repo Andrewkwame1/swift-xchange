@@ -7,10 +7,7 @@ class SettingsDialog extends StatelessWidget {
   const SettingsDialog({super.key});
 
   static void show(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => const SettingsDialog(),
-    );
+    showDialog<void>(context: context, builder: (_) => const SettingsDialog());
   }
 
   @override
@@ -34,16 +31,10 @@ class SettingsDialog extends StatelessWidget {
         children: [
           ListTile(
             leading: Icon(Icons.info_outline, color: colors.textSecondary),
-            title: Text(
-              'About',
-              style: TextStyle(color: colors.textPrimary),
-            ),
+            title: Text('About', style: TextStyle(color: colors.textPrimary)),
             subtitle: Text(
               'SwiftXchange v1.0.0',
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: colors.textSecondary, fontSize: 12),
             ),
             onTap: () => Navigator.pop(context),
             contentPadding: EdgeInsets.zero,
@@ -60,10 +51,7 @@ class SettingsDialog extends StatelessWidget {
             ),
             subtitle: Text(
               isDark ? 'On' : 'Off',
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: colors.textSecondary, fontSize: 12),
             ),
             trailing: Switch(
               value: isDark,
@@ -80,10 +68,7 @@ class SettingsDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(
-            'Close',
-            style: TextStyle(color: colors.textSecondary),
-          ),
+          child: Text('Close', style: TextStyle(color: colors.textSecondary)),
         ),
       ],
     );

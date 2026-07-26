@@ -18,14 +18,14 @@ class ConversionRecord {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'fromCurrency': fromCurrency,
-        'toCurrency': toCurrency,
-        'amount': amount,
-        'result': result,
-        'rate': rate,
-        'timestamp': timestamp.toIso8601String(),
-      };
+    'id': id,
+    'fromCurrency': fromCurrency,
+    'toCurrency': toCurrency,
+    'amount': amount,
+    'result': result,
+    'rate': rate,
+    'timestamp': timestamp.toIso8601String(),
+  };
 
   factory ConversionRecord.fromJson(Map<String, dynamic> json) {
     return ConversionRecord(

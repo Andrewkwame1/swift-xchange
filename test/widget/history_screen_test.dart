@@ -34,7 +34,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No conversions yet'), findsOneWidget);
-      expect(find.text('Your saved conversions will appear here'), findsOneWidget);
+      expect(
+        find.text('Your saved conversions will appear here'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('displays records when history exists', (tester) async {

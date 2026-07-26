@@ -16,10 +16,14 @@ void main() {
       });
 
       test('returns different rates for different currencies', () async {
-        final eurRate =
-            await repository.getConversionRate(from: 'USD', to: 'EUR');
-        final gbpRate =
-            await repository.getConversionRate(from: 'USD', to: 'GBP');
+        final eurRate = await repository.getConversionRate(
+          from: 'USD',
+          to: 'EUR',
+        );
+        final gbpRate = await repository.getConversionRate(
+          from: 'USD',
+          to: 'GBP',
+        );
         expect(eurRate, isNot(equals(gbpRate)));
       });
 

@@ -16,10 +16,16 @@ class HistoryViewModel extends ChangeNotifier {
 
   List<ConversionRecord> get filteredRecords {
     if (_searchQuery.isEmpty) return _state.records;
-    return _state.records.where((r) =>
-        r.fromCurrency.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-        r.toCurrency.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-        r.amount.toString().contains(_searchQuery)).toList();
+    return _state.records
+        .where(
+          (r) =>
+              r.fromCurrency.toLowerCase().contains(
+                _searchQuery.toLowerCase(),
+              ) ||
+              r.toCurrency.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+              r.amount.toString().contains(_searchQuery),
+        )
+        .toList();
   }
 
   HistoryViewModel({required this._conversionRepository}) {

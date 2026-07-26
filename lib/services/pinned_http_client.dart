@@ -7,14 +7,15 @@ class PinnedHttpClient extends http.BaseClient {
   final Set<String> _allowedHosts;
 
   PinnedHttpClient({http.Client? inner, Set<String>? allowedHosts})
-      : _inner = inner ?? http.Client(),
-        _allowedHosts = allowedHosts ??
-            const {
-              'cdn.jsdelivr.net',
-              'latest.currency-api.pages.dev',
-              'api.frankfurter.dev',
-              'api.frankfurter.app',
-            };
+    : _inner = inner ?? http.Client(),
+      _allowedHosts =
+          allowedHosts ??
+          const {
+            'cdn.jsdelivr.net',
+            'latest.currency-api.pages.dev',
+            'api.frankfurter.dev',
+            'api.frankfurter.app',
+          };
 
   factory PinnedHttpClient.production() {
     return PinnedHttpClient();
@@ -46,9 +47,12 @@ class PinnedHttpClient extends http.BaseClient {
           headers[key] = values.join(', ');
         });
 
-        return http.StreamedResponse(ioResponse, ioResponse.statusCode,
-            contentLength: contentLength == -1 ? null : contentLength,
-            headers: headers);
+        return http.StreamedResponse(
+          ioResponse,
+          ioResponse.statusCode,
+          contentLength: contentLength == -1 ? null : contentLength,
+          headers: headers,
+        );
       } catch (_) {
         return _inner.send(request);
       }

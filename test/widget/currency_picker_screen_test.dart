@@ -4,11 +4,7 @@ import 'package:swit_xchange/screens/currency_picker_screen.dart';
 
 void main() {
   Widget buildPicker() {
-    return const MaterialApp(
-      home: Scaffold(
-        body: CurrencyPickerScreen(),
-      ),
-    );
+    return const MaterialApp(home: Scaffold(body: CurrencyPickerScreen()));
   }
 
   group('CurrencyPickerScreen', () {

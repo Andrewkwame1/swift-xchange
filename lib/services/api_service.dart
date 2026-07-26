@@ -15,7 +15,7 @@ class ApiService {
   final http.Client _httpClient;
 
   ApiService({http.Client? httpClient})
-      : _httpClient = httpClient ?? PinnedHttpClient.production();
+    : _httpClient = httpClient ?? PinnedHttpClient.production();
 
   static bool isValidCurrencyCode(String code) =>
       _currencyCodePattern.hasMatch(code);
@@ -35,8 +35,9 @@ class ApiService {
     try {
       data = await _fetchJson(uri);
     } catch (_) {
-      final fallbackUri =
-          Uri.parse('$_fawazFallback/currencies/$baseLower.json');
+      final fallbackUri = Uri.parse(
+        '$_fawazFallback/currencies/$baseLower.json',
+      );
       data = await _fetchJson(fallbackUri);
     }
 
@@ -113,8 +114,8 @@ class ApiService {
           if (entry is Map<String, dynamic> &&
               entry.containsKey('date') &&
               entry.containsKey('rate')) {
-            ratesMap[entry['date'] as String] =
-                (entry['rate'] as num).toDouble();
+            ratesMap[entry['date'] as String] = (entry['rate'] as num)
+                .toDouble();
           }
         }
       }

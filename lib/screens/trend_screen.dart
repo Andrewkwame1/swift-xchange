@@ -201,54 +201,58 @@ class _TrendContent extends StatelessWidget {
                     ),
                   )
                 : state.hasError
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.error_outline_rounded,
-                              color: colors.textPrimary,
-                              size: 40,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              state.errorMessage ?? 'Error',
-                              style: TextStyle(
-                                color: colors.textSecondary,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            TextButton(
-                              onPressed: vm.fetchHistoricalRates,
-                              child: const Text('Retry'),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.error_outline_rounded,
+                          color: colors.textPrimary,
+                          size: 40,
                         ),
-                      )
-                    : !state.hasData
-                        ? Center(
-                            child: Text(
-                              'No data available',
-                              style: TextStyle(
-                                  color: colors.textSecondary, fontSize: 14),
-                            ),
-                          )
-                        : _buildChart(
-                            sortedDates, values, state.minY, state.maxY, context),
+                        const SizedBox(height: 12),
+                        Text(
+                          state.errorMessage ?? 'Error',
+                          style: TextStyle(
+                            color: colors.textSecondary,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton(
+                          onPressed: vm.fetchHistoricalRates,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  )
+                : !state.hasData
+                ? Center(
+                    child: Text(
+                      'No data available',
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 14,
+                      ),
+                    ),
+                  )
+                : _buildChart(
+                    sortedDates,
+                    values,
+                    state.minY,
+                    state.maxY,
+                    context,
+                  ),
           ),
 
           const SizedBox(height: 20),
 
-          if (state.hasData &&
-              sortedDates.isNotEmpty &&
-              values.isNotEmpty) ...[
+          if (state.hasData && sortedDates.isNotEmpty && values.isNotEmpty) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  DateFormat('MMM d')
-                      .format(DateTime.parse(sortedDates.last)),
+                  DateFormat('MMM d').format(DateTime.parse(sortedDates.last)),
                   style: TextStyle(
                     color: colors.textPrimary.withValues(alpha: 0.5),
                     fontSize: 13,
@@ -502,8 +506,9 @@ class _TrendContent extends StatelessWidget {
               return spots.map((spot) {
                 final idx = spot.x.toInt();
                 final dateStr = idx < sortedDates.length
-                    ? DateFormat('MMM d')
-                        .format(DateTime.parse(sortedDates[idx]))
+                    ? DateFormat(
+                        'MMM d',
+                      ).format(DateTime.parse(sortedDates[idx]))
                     : '';
                 return LineTooltipItem(
                   '${spot.y.toStringAsFixed(4)}\n',
@@ -617,10 +622,7 @@ class _MenuTile extends StatelessWidget {
           fontWeight: FontWeight.w500,
         ),
       ),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
-        color: colors.textSecondary,
-      ),
+      trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

@@ -7,9 +7,7 @@ import '../fakes/fake_currency_repository.dart';
 
 void main() {
   Widget createTrendScreen() {
-    final vm = TrendViewModel(
-      currencyRepository: FakeCurrencyRepository(),
-    );
+    final vm = TrendViewModel(currencyRepository: FakeCurrencyRepository());
 
     return ChangeNotifierProvider<TrendViewModel>.value(
       value: vm,

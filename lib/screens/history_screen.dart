@@ -121,10 +121,7 @@ class HistoryScreen extends StatelessWidget {
                     child: TextField(
                       autofocus: true,
                       onChanged: (value) => vm.setSearchQuery(value),
-                      style: TextStyle(
-                        color: colors.textPrimary,
-                        fontSize: 15,
-                      ),
+                      style: TextStyle(color: colors.textPrimary, fontSize: 15),
                       decoration: InputDecoration(
                         hintText: 'Search conversions...',
                         hintStyle: TextStyle(
@@ -348,10 +345,7 @@ class HistoryScreen extends StatelessWidget {
               vm.clearAll();
               Navigator.pop(ctx);
             },
-            child: Text(
-              'Clear',
-              style: TextStyle(color: colors.textPrimary),
-            ),
+            child: Text('Clear', style: TextStyle(color: colors.textPrimary)),
           ),
         ],
       ),
@@ -416,11 +410,7 @@ class _HistoryTile extends StatelessWidget {
           color: colors.accent,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Icon(
-          Icons.delete_rounded,
-          color: colors.textPrimary,
-          size: 28,
-        ),
+        child: Icon(Icons.delete_rounded, color: colors.textPrimary, size: 28),
       ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10, left: 24, right: 24),

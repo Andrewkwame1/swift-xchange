@@ -17,9 +17,11 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
   List<Currency> get _filteredCurrencies {
     if (_searchQuery.isEmpty) return Currency.allCurrencies;
     return Currency.allCurrencies
-        .where((c) =>
-            c.code.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-            c.name.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .where(
+          (c) =>
+              c.code.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+              c.name.toLowerCase().contains(_searchQuery.toLowerCase()),
+        )
         .toList();
   }
 
@@ -55,8 +57,10 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
               ),
 
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
                 child: Row(
                   children: [
                     Text(
@@ -108,10 +112,11 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
                   ),
                   child: TextField(
                     autofocus: true,
-                    onChanged: (value) =>
-                        setState(() => _searchQuery = value),
+                    onChanged: (value) => setState(() => _searchQuery = value),
                     style: TextStyle(
-                        color: colors.currencyPickerText, fontSize: 15),
+                      color: colors.currencyPickerText,
+                      fontSize: 15,
+                    ),
                     decoration: InputDecoration(
                       hintText: 'Search currencies...',
                       hintStyle: TextStyle(
@@ -125,7 +130,9 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
                       ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 15),
+                        horizontal: 20,
+                        vertical: 15,
+                      ),
                     ),
                   ),
                 ),
@@ -141,44 +148,51 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
                     if (_searchQuery.isEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 8),
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
                         child: Text(
                           'Popular',
                           style: TextStyle(
-                            color: colors.currencyPickerText
-                                .withValues(alpha: 0.5),
+                            color: colors.currencyPickerText.withValues(
+                              alpha: 0.5,
+                            ),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      ..._popularCurrencies.map((currency) => _CurrencyTile(
-                            currency: currency,
-                            onTap: () =>
-                                Navigator.pop(context, currency.code),
-                          )),
+                      ..._popularCurrencies.map(
+                        (currency) => _CurrencyTile(
+                          currency: currency,
+                          onTap: () => Navigator.pop(context, currency.code),
+                        ),
+                      ),
                       const SizedBox(height: 16),
                     ],
 
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 8),
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
                       child: Text(
                         _searchQuery.isEmpty ? 'All Currencies' : 'Results',
                         style: TextStyle(
-                          color: colors.currencyPickerText
-                              .withValues(alpha: 0.5),
+                          color: colors.currencyPickerText.withValues(
+                            alpha: 0.5,
+                          ),
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    ..._filteredCurrencies
-                        .map((currency) => _CurrencyTile(
-                              currency: currency,
-                              onTap: () =>
-                                  Navigator.pop(context, currency.code),
-                            )),
+                    ..._filteredCurrencies.map(
+                      (currency) => _CurrencyTile(
+                        currency: currency,
+                        onTap: () => Navigator.pop(context, currency.code),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -194,10 +208,7 @@ class _CurrencyTile extends StatelessWidget {
   final Currency currency;
   final VoidCallback onTap;
 
-  const _CurrencyTile({
-    required this.currency,
-    required this.onTap,
-  });
+  const _CurrencyTile({required this.currency, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -217,10 +228,7 @@ class _CurrencyTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Text(
-                  currency.flag,
-                  style: const TextStyle(fontSize: 28),
-                ),
+                Text(currency.flag, style: const TextStyle(fontSize: 28)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

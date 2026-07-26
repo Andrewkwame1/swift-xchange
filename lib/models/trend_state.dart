@@ -46,14 +46,12 @@ class TrendState {
   }
 
   double get currentValue => sortedValues.isNotEmpty ? sortedValues.last : 0;
-  double get highValue =>
-      sortedValues.isNotEmpty
-          ? sortedValues.reduce((a, b) => a > b ? a : b)
-          : 0;
-  double get lowValue =>
-      sortedValues.isNotEmpty
-          ? sortedValues.reduce((a, b) => a < b ? a : b)
-          : 0;
+  double get highValue => sortedValues.isNotEmpty
+      ? sortedValues.reduce((a, b) => a > b ? a : b)
+      : 0;
+  double get lowValue => sortedValues.isNotEmpty
+      ? sortedValues.reduce((a, b) => a < b ? a : b)
+      : 0;
 
   TrendState copyWith({
     String? fromCurrency,

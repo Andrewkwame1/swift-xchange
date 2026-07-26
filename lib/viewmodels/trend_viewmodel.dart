@@ -50,10 +50,7 @@ class TrendViewModel extends ChangeNotifier {
   }
 
   Future<void> fetchHistoricalRates() async {
-    _state = _state.copyWith(
-      status: TrendStatus.loading,
-      clearError: true,
-    );
+    _state = _state.copyWith(status: TrendStatus.loading, clearError: true);
     notifyListeners();
 
     try {

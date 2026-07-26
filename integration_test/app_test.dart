@@ -38,8 +38,9 @@ void main() {
   }
 
   group('App Integration Flow', () {
-    testWidgets('full conversion flow: enter amount and see result',
-        (tester) async {
+    testWidgets('full conversion flow: enter amount and see result', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 

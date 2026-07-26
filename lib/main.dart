@@ -21,14 +21,17 @@ void main() async {
   await storageService.init();
 
   final currencyRepository = CurrencyRepository(apiService: apiService);
-  final conversionRepository =
-      ConversionRepository(storageService: storageService);
-
-  runApp(SwitXchangeApp(
-    currencyRepository: currencyRepository,
-    conversionRepository: conversionRepository,
+  final conversionRepository = ConversionRepository(
     storageService: storageService,
-  ));
+  );
+
+  runApp(
+    SwitXchangeApp(
+      currencyRepository: currencyRepository,
+      conversionRepository: conversionRepository,
+      storageService: storageService,
+    ),
+  );
 }
 
 class SwitXchangeApp extends StatelessWidget {
@@ -57,14 +60,11 @@ class SwitXchangeApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(
-          create: (_) => HistoryViewModel(
-            conversionRepository: conversionRepository,
-          ),
+          create: (_) =>
+              HistoryViewModel(conversionRepository: conversionRepository),
         ),
         ChangeNotifierProvider(
-          create: (_) => TrendViewModel(
-            currencyRepository: currencyRepository,
-          ),
+          create: (_) => TrendViewModel(currencyRepository: currencyRepository),
         ),
       ],
       child: Consumer<ThemeViewModel>(
@@ -111,11 +111,7 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
-  final _screens = const [
-    HomeScreen(),
-    HistoryScreen(),
-    TrendScreen(),
-  ];
+  final _screens = const [HomeScreen(), HistoryScreen(), TrendScreen()];
 
   @override
   Widget build(BuildContext context) {
@@ -125,9 +121,7 @@ class _MainNavigationState extends State<MainNavigation> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: colors.scaffold,
-          border: Border(
-            top: BorderSide(color: colors.border, width: 1),
-          ),
+          border: Border(top: BorderSide(color: colors.border, width: 1)),
         ),
         child: NavigationBar(
           selectedIndex: _currentIndex,
@@ -143,20 +137,29 @@ class _MainNavigationState extends State<MainNavigation> {
           height: 72,
           destinations: [
             NavigationDestination(
-              icon: Icon(Icons.currency_exchange_rounded,
-                  color: colors.textSecondary, size: 26),
+              icon: Icon(
+                Icons.currency_exchange_rounded,
+                color: colors.textSecondary,
+                size: 26,
+              ),
               selectedIcon: Icon(Icons.currency_exchange_rounded, size: 26),
               label: 'Converter',
             ),
             NavigationDestination(
-              icon: Icon(Icons.history_rounded,
-                  color: colors.textSecondary, size: 26),
+              icon: Icon(
+                Icons.history_rounded,
+                color: colors.textSecondary,
+                size: 26,
+              ),
               selectedIcon: Icon(Icons.history_rounded, size: 26),
               label: 'History',
             ),
             NavigationDestination(
-              icon: Icon(Icons.show_chart_rounded,
-                  color: colors.textSecondary, size: 26),
+              icon: Icon(
+                Icons.show_chart_rounded,
+                color: colors.textSecondary,
+                size: 26,
+              ),
               selectedIcon: Icon(Icons.show_chart_rounded, size: 26),
               label: 'Trends',
             ),

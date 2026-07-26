@@ -5,10 +5,7 @@ class CurrencyRepository {
 
   CurrencyRepository({required this._apiService});
 
-  Future<double> getConversionRate({
-    required String from,
-    required String to,
-  }) {
+  Future<double> getConversionRate({required String from, required String to}) {
     return _apiService.getConversionRate(from: from, to: to);
   }
 
