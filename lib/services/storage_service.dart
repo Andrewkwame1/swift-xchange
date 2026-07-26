@@ -5,12 +5,21 @@ import '../models/conversion_record.dart';
 class StorageService {
   static const String _boxName = 'conversions';
   static const String _key = 'conversion_list';
+  static const String _themeKey = 'theme_mode';
 
   late Box _box;
 
   Future<void> init() async {
     await Hive.initFlutter();
     _box = await Hive.openBox(_boxName);
+  }
+
+  void saveThemeMode(String mode) {
+    _box.put(_themeKey, mode);
+  }
+
+  String? getThemeMode() {
+    return _box.get(_themeKey) as String?;
   }
 
   Future<void> saveConversion(ConversionRecord record) async {

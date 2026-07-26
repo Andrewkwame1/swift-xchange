@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../models/converter_state.dart';
 import '../models/conversion_record.dart';
@@ -71,9 +71,12 @@ class ConverterViewModel extends ChangeNotifier {
         status: ConversionStatus.success,
       );
     } catch (e) {
+      final message = e.toString().contains('Currency pair not available')
+          ? 'This currency pair is not supported.'
+          : 'Failed to fetch rate. Check your connection.';
       _state = _state.copyWith(
         status: ConversionStatus.error,
-        errorMessage: 'Failed to fetch rate. Check your connection.',
+        errorMessage: message,
       );
     }
 

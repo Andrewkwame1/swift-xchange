@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
+import '../theme/app_colors.dart';
+import '../widgets/settings_dialog.dart';
 import '../viewmodels/trend_viewmodel.dart';
 import '../models/trend_state.dart';
 
@@ -10,8 +12,9 @@ class TrendScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF1E2B36),
+      backgroundColor: colors.scaffold,
       body: SafeArea(
         child: Consumer<TrendViewModel>(
           builder: (context, vm, _) {
@@ -32,6 +35,7 @@ class _TrendContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final sortedDates = state.sortedDates;
     final values = state.sortedValues;
 
@@ -42,7 +46,6 @@ class _TrendContent extends StatelessWidget {
         children: [
           const SizedBox(height: 20),
 
-          // Header
           Row(
             children: [
               GestureDetector(
@@ -50,37 +53,37 @@ class _TrendContent extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3D5060),
+                    color: colors.accent,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.menu_rounded,
-                    color: Color(0xFFEAF3EC),
+                    color: colors.textPrimary,
                     size: 26,
                   ),
                 ),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'SwiftXchange',
                 style: TextStyle(
-                  color: Color(0xFFEAF3EC),
+                  color: colors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const Spacer(),
               GestureDetector(
-                onTap: () => _showSettings(context),
+                onTap: () => SettingsDialog.show(context),
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A3B47),
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.settings_rounded,
-                    color: Color(0xFFEAF3EC),
+                    color: colors.textPrimary,
                     size: 26,
                   ),
                 ),
@@ -90,13 +93,12 @@ class _TrendContent extends StatelessWidget {
 
           const SizedBox(height: 32),
 
-          // Title Section
           Row(
             children: [
               Text(
                 '${state.fromCurrency} / ${state.toCurrency}',
-                style: const TextStyle(
-                  color: Color(0xFFEAF3EC),
+                style: TextStyle(
+                  color: colors.textPrimary,
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                 ),
@@ -105,14 +107,13 @@ class _TrendContent extends StatelessWidget {
           ),
           const SizedBox(height: 8),
 
-          // Rate and Change
           if (state.hasData && values.isNotEmpty) ...[
             Row(
               children: [
                 Text(
                   state.currentValue.toStringAsFixed(4),
-                  style: const TextStyle(
-                    color: Color(0xFFEAF3EC),
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
                   ),
@@ -124,7 +125,7 @@ class _TrendContent extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3D5060),
+                    color: colors.accent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -133,14 +134,14 @@ class _TrendContent extends StatelessWidget {
                         values.last >= values.first
                             ? Icons.arrow_upward_rounded
                             : Icons.arrow_downward_rounded,
-                        color: const Color(0xFFEAF3EC),
+                        color: colors.textPrimary,
                         size: 16,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '${((values.last - values.first) / values.first * 100).abs().toStringAsFixed(2)}%',
-                        style: const TextStyle(
-                          color: Color(0xFFEAF3EC),
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -154,7 +155,6 @@ class _TrendContent extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          // Period Selector
           Row(
             children: [
               _PeriodChip(
@@ -185,76 +185,79 @@ class _TrendContent extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          // Chart Card
           Container(
             width: double.infinity,
             height: 280,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFF2A3B47),
+              color: colors.surface,
               borderRadius: BorderRadius.circular(20),
             ),
             child: state.isLoading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
-                      color: Color(0xFFEAF3EC),
+                      color: colors.textPrimary,
                       strokeWidth: 2.5,
                     ),
                   )
                 : state.hasError
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline_rounded,
-                          color: Color(0xFFEAF3EC),
-                          size: 40,
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.error_outline_rounded,
+                              color: colors.textPrimary,
+                              size: 40,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              state.errorMessage ?? 'Error',
+                              style: TextStyle(
+                                color: colors.textSecondary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            TextButton(
+                              onPressed: vm.fetchHistoricalRates,
+                              child: const Text('Retry'),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          state.errorMessage ?? 'Error',
-                          style: const TextStyle(
-                            color: Color(0xFF8CA3AE),
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: vm.fetchHistoricalRates,
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  )
-                : !state.hasData
-                ? const Center(
-                    child: Text(
-                      'No data available',
-                      style: TextStyle(color: Color(0xFF8CA3AE), fontSize: 14),
-                    ),
-                  )
-                : _buildChart(sortedDates, values, state.minY, state.maxY),
+                      )
+                    : !state.hasData
+                        ? Center(
+                            child: Text(
+                              'No data available',
+                              style: TextStyle(
+                                  color: colors.textSecondary, fontSize: 14),
+                            ),
+                          )
+                        : _buildChart(
+                            sortedDates, values, state.minY, state.maxY, context),
           ),
 
           const SizedBox(height: 20),
 
-          // Date and Rate Info
-          if (state.hasData && sortedDates.isNotEmpty && values.isNotEmpty) ...[
+          if (state.hasData &&
+              sortedDates.isNotEmpty &&
+              values.isNotEmpty) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  DateFormat('MMM d').format(DateTime.parse(sortedDates.last)),
+                  DateFormat('MMM d')
+                      .format(DateTime.parse(sortedDates.last)),
                   style: TextStyle(
-                    color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                    color: colors.textPrimary.withValues(alpha: 0.5),
                     fontSize: 13,
                   ),
                 ),
                 Text(
                   values.last.toStringAsFixed(4),
-                  style: const TextStyle(
-                    color: Color(0xFFEAF3EC),
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -263,7 +266,6 @@ class _TrendContent extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Low/High (24h)
             Row(
               children: [
                 Expanded(
@@ -273,15 +275,15 @@ class _TrendContent extends StatelessWidget {
                       Text(
                         'Low (24h)',
                         style: TextStyle(
-                          color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                          color: colors.textPrimary.withValues(alpha: 0.5),
                           fontSize: 12,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         state.lowValue.toStringAsFixed(4),
-                        style: const TextStyle(
-                          color: Color(0xFFEAF3EC),
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -296,15 +298,15 @@ class _TrendContent extends StatelessWidget {
                       Text(
                         'High (24h)',
                         style: TextStyle(
-                          color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                          color: colors.textPrimary.withValues(alpha: 0.5),
                           fontSize: 12,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         state.highValue.toStringAsFixed(4),
-                        style: const TextStyle(
-                          color: Color(0xFFEAF3EC),
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -317,12 +319,11 @@ class _TrendContent extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Market Sentiment
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF2A3B47),
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -330,7 +331,7 @@ class _TrendContent extends StatelessWidget {
                   Text(
                     'Market Sentiment',
                     style: TextStyle(
-                      color: const Color(0xFFEAF3EC).withValues(alpha: 0.6),
+                      color: colors.textPrimary.withValues(alpha: 0.6),
                       fontSize: 14,
                     ),
                   ),
@@ -341,13 +342,13 @@ class _TrendContent extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3D5060),
+                      color: colors.accent,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       values.last >= values.first ? 'Bullish' : 'Bearish',
-                      style: const TextStyle(
-                        color: Color(0xFFEAF3EC),
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -359,7 +360,6 @@ class _TrendContent extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Set Rate Alert Button
             SizedBox(
               width: double.infinity,
               height: 56,
@@ -367,11 +367,11 @@ class _TrendContent extends StatelessWidget {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: const Text(
+                      content: Text(
                         'Rate alerts coming soon!',
-                        style: TextStyle(color: Color(0xFFEAF3EC)),
+                        style: TextStyle(color: colors.textPrimary),
                       ),
-                      backgroundColor: const Color(0xFF3D5060),
+                      backgroundColor: colors.accent,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -379,21 +379,21 @@ class _TrendContent extends StatelessWidget {
                     ),
                   );
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.notifications_active_outlined,
-                  color: Color(0xFF1E2B36),
+                  color: colors.scaffold,
                 ),
-                label: const Text(
+                label: Text(
                   'Set Rate Alert',
                   style: TextStyle(
-                    color: Color(0xFF1E2B36),
+                    color: colors.scaffold,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEAF3EC),
-                  foregroundColor: const Color(0xFF1E2B36),
+                  backgroundColor: colors.textPrimary,
+                  foregroundColor: colors.scaffold,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28),
                   ),
@@ -414,7 +414,9 @@ class _TrendContent extends StatelessWidget {
     List<double> values,
     double minY,
     double maxY,
+    BuildContext context,
   ) {
+    final colors = AppColors.of(context);
     final spots = <FlSpot>[];
     for (var i = 0; i < values.length; i++) {
       spots.add(FlSpot(i.toDouble(), values[i]));
@@ -427,7 +429,7 @@ class _TrendContent extends StatelessWidget {
           drawVerticalLine: false,
           horizontalInterval: (maxY - minY) / 4,
           getDrawingHorizontalLine: (value) =>
-              FlLine(color: const Color(0xFF3D5060), strokeWidth: 1),
+              FlLine(color: colors.border, strokeWidth: 1),
         ),
         titlesData: FlTitlesData(
           leftTitles: const AxisTitles(
@@ -456,7 +458,7 @@ class _TrendContent extends StatelessWidget {
                   child: Text(
                     DateFormat('MMM d').format(date),
                     style: TextStyle(
-                      color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                      color: colors.textPrimary.withValues(alpha: 0.5),
                       fontSize: 11,
                     ),
                   ),
@@ -475,7 +477,7 @@ class _TrendContent extends StatelessWidget {
             spots: spots,
             isCurved: true,
             curveSmoothness: 0.3,
-            color: const Color(0xFFEAF3EC),
+            color: colors.textPrimary,
             barWidth: 3,
             isStrokeCapRound: true,
             dotData: const FlDotData(show: false),
@@ -485,8 +487,8 @@ class _TrendContent extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF3D5060).withValues(alpha: 0.3),
-                  const Color(0xFF3D5060).withValues(alpha: 0.0),
+                  colors.border.withValues(alpha: 0.3),
+                  colors.border.withValues(alpha: 0.0),
                 ],
               ),
             ),
@@ -494,28 +496,27 @@ class _TrendContent extends StatelessWidget {
         ],
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => const Color(0xFF3D5060),
+            getTooltipColor: (_) => colors.border,
             tooltipRoundedRadius: 12,
             getTooltipItems: (spots) {
               return spots.map((spot) {
                 final idx = spot.x.toInt();
                 final dateStr = idx < sortedDates.length
-                    ? DateFormat(
-                        'MMM d',
-                      ).format(DateTime.parse(sortedDates[idx]))
+                    ? DateFormat('MMM d')
+                        .format(DateTime.parse(sortedDates[idx]))
                     : '';
                 return LineTooltipItem(
                   '${spot.y.toStringAsFixed(4)}\n',
-                  const TextStyle(
-                    color: Color(0xFFEAF3EC),
+                  TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
                   children: [
                     TextSpan(
                       text: dateStr,
-                      style: const TextStyle(
-                        color: Color(0xFF8CA3AE),
+                      style: TextStyle(
+                        color: colors.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -530,13 +531,14 @@ class _TrendContent extends StatelessWidget {
   }
 
   void _showMenu(BuildContext context) {
+    final colors = AppColors.of(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF2A3B47),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -546,15 +548,15 @@ class _TrendContent extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFF8CA3AE),
+                color: colors.textSecondary,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'SwiftXchange',
               style: TextStyle(
-                color: Color(0xFFEAF3EC),
+                color: colors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -563,7 +565,7 @@ class _TrendContent extends StatelessWidget {
             Text(
               'Currency Converter v1.0.0',
               style: TextStyle(
-                color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                color: colors.textPrimary.withValues(alpha: 0.5),
                 fontSize: 13,
               ),
             ),
@@ -589,78 +591,6 @@ class _TrendContent extends StatelessWidget {
       ),
     );
   }
-
-  void _showSettings(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF2A3B47),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Settings',
-          style: TextStyle(
-            color: Color(0xFFEAF3EC),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.info_outline, color: Color(0xFF8CA3AE)),
-              title: const Text(
-                'About',
-                style: TextStyle(color: Color(0xFFEAF3EC)),
-              ),
-              subtitle: Text(
-                'SwiftXchange v1.0.0',
-                style: TextStyle(
-                  color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
-                  fontSize: 12,
-                ),
-              ),
-              onTap: () => Navigator.pop(ctx),
-              contentPadding: EdgeInsets.zero,
-            ),
-            const Divider(color: Color(0xFF3D5060)),
-            ListTile(
-              leading: const Icon(
-                Icons.color_lens_rounded,
-                color: Color(0xFF8CA3AE),
-              ),
-              title: const Text(
-                'Dark Mode',
-                style: TextStyle(color: Color(0xFFEAF3EC)),
-              ),
-              subtitle: Text(
-                'Always on',
-                style: TextStyle(
-                  color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
-                  fontSize: 12,
-                ),
-              ),
-              trailing: const Icon(
-                Icons.check_circle,
-                color: Color(0xFF8CA3AE),
-                size: 20,
-              ),
-              onTap: () => Navigator.pop(ctx),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Close',
-              style: TextStyle(color: Color(0xFF8CA3AE)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _MenuTile extends StatelessWidget {
@@ -676,19 +606,20 @@ class _MenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return ListTile(
-      leading: Icon(icon, color: const Color(0xFFEAF3EC)),
+      leading: Icon(icon, color: colors.textPrimary),
       title: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFFEAF3EC),
+        style: TextStyle(
+          color: colors.textPrimary,
           fontSize: 16,
           fontWeight: FontWeight.w500,
         ),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.chevron_right_rounded,
-        color: Color(0xFF8CA3AE),
+        color: colors.textSecondary,
       ),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
@@ -710,21 +641,22 @@ class _PeriodChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF3D5060) : const Color(0xFF2A3B47),
+          color: isSelected ? colors.accent : colors.surface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: isSelected
-                ? const Color(0xFFEAF3EC)
-                : const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                ? colors.textPrimary
+                : colors.textPrimary.withValues(alpha: 0.5),
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),

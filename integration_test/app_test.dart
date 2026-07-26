@@ -62,7 +62,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap swap button
-      await tester.tap(find.byIcon(Icons.swap_vert_rounded));
+      await tester.tap(find.byIcon(Icons.swap_vert));
       await tester.pumpAndSettle();
 
       // From and To should swap: now from EUR, to USD
@@ -74,7 +74,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap save button
-      await tester.tap(find.text('Save Conversion'));
+      await tester.tap(find.text('Convert'));
       await tester.pumpAndSettle();
 
       // Should show snackbar

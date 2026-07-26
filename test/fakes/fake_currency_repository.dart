@@ -31,15 +31,6 @@ class FakeCurrencyRepository implements CurrencyRepository {
   }
 
   @override
-  Future<Map<String, double>> getLatestRates({
-    required String base,
-    List<String>? symbols,
-  }) async {
-    if (shouldFail) throw Exception('Network error');
-    return _rates;
-  }
-
-  @override
   Future<Map<String, double>> getHistoricalRates({
     required String base,
     required String target,

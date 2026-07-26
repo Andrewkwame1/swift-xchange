@@ -78,6 +78,8 @@ class Currency {
     Currency(code: 'NGN', name: 'Nigerian Naira', flag: '\u{1F1F3}\u{1F1EC}', symbol: '\u20A6'),
     Currency(code: 'KES', name: 'Kenyan Shilling', flag: '\u{1F1F0}\u{1F1EA}', symbol: 'KSh'),
     Currency(code: 'GHS', name: 'Ghanaian Cedi', flag: '\u{1F1EC}\u{1F1ED}', symbol: 'GH\u20B5'),
+    Currency(code: 'HUF', name: 'Hungarian Forint', flag: '\u{1F1ED}\u{1F1FA}', symbol: 'Ft'),
+    Currency(code: 'ISK', name: 'Icelandic Kr\u00F3na', flag: '\u{1F1EE}\u{1F1F8}', symbol: 'kr.'),
   ];
 
   static Currency? findByCode(String code) {

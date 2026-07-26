@@ -10,16 +10,26 @@ A modern Flutter currency converter with live exchange rates, conversion history
 - **Conversion History** — locally saved records grouped by Today/Yesterday, swipe-to-delete, with search filtering
 - **Trend Charts** — interactive line chart (7/30/90 day + 1 year periods) with Market Sentiment
 - **Offline Support** — Hive-based local storage persists history across sessions
+- **Light & Dark Mode** — toggle between themes from the Settings dialog, preference persisted across sessions
 
 ## Design System
 
-Built with Google's "Quiet Precision" design system featuring:
+Built with Google's "Quiet Precision" design system featuring dual themes:
 
-- **Dark Theme (Navy)** — `#1E2B36` background used consistently across all screens
-- **Surface Colors** — `#2A3B47` cards, `#3D5060` accents, `#8CA3AE` secondary text
-- **Typography** — Poppins font family with hero numerals (48px/800 weight)
+### Dark Theme (Navy)
+- **Background** — `#1E2B36` scaffold, `#2A3B47` cards
+- **Accent** — `#3D5060` for selected states and borders
+- **Text** — `#EAF3EC` primary, `#8CA3AE` secondary
+
+### Light Theme
+- **Background** — `#F5F7F5` scaffold, `#FFFFFF` cards
+- **Accent** — `#2E6B45` for selected states and borders
+- **Text** — `#1C2B21` primary, `#5A7060` secondary
+
+### Shared
+- **Typography** — Poppins font family with hero numerals (40px/800 weight)
 - **Shapes** — Pill-shaped buttons, 20px rounded cards, circular icons
-- **Neutral Tones** — No red/green semantic colors; directional indicators use surface contrast
+- **Adaptive Colors** — All screens adapt automatically to the selected theme
 
 ## Tech Stack
 
@@ -55,23 +65,29 @@ lib/
 │   ├── conversion_record.dart       # Conversion history record
 │   ├── converter_state.dart         # Immutable state for converter feature
 │   ├── history_state.dart           # Immutable state for history feature
-│   └── trend_state.dart             # Immutable state for trend feature
+│   ├── trend_state.dart             # Immutable state for trend feature
+│   └── app_theme.dart               # AppThemeMode enum (light, dark, system)
+├── theme/                           # Theme infrastructure
+│   └── app_colors.dart              # Semantic color roles for light/dark themes
 ├── services/                        # Stateless external API/DB wrappers
 │   ├── api_service.dart             # Frankfurter HTTP API client
-│   └── storage_service.dart         # Hive local storage wrapper
+│   └── storage_service.dart         # Hive local storage wrapper (incl. theme prefs)
 ├── repositories/                    # SSOT — consumes Services, transforms to domain models
 │   ├── currency_repository.dart     # Exchange rate data access
 │   └── conversion_repository.dart   # Conversion history data access
 ├── viewmodels/                      # ViewModel layer — consumes Repositories, emits immutable state
 │   ├── converter_viewmodel.dart     # Manages conversion state + business logic
 │   ├── history_viewmodel.dart       # Manages history CRUD
-│   └── trend_viewmodel.dart         # Manages historical rate data + chart state
+│   ├── trend_viewmodel.dart         # Manages historical rate data + chart state
+│   └── theme_viewmodel.dart         # Manages dark/light theme state + Hive persistence
+├── widgets/                         # Shared reusable widgets
+│   └── settings_dialog.dart         # Settings dialog with dark mode toggle
 ├── screens/                         # Pure UI — reads ViewModel state, dispatches events
-│   ├── home_screen.dart             # Main converter screen (dark navy theme, Currency?-typed _CurrencyCard)
-│   ├── currency_picker_screen.dart  # Searchable currency picker (light sage theme bottom sheet)
-│   ├── history_screen.dart          # Conversion history with search, time grouping, menu/settings dialogs (dark theme)
-│   └── trend_screen.dart            # Line chart with period selector, menu/settings dialogs (dark theme)
-└── main.dart                        # App entry, dependency wiring, navigation
+│   ├── home_screen.dart             # Main converter screen with dedicated ResultCard
+│   ├── currency_picker_screen.dart  # Searchable currency picker (adapts to theme)
+│   ├── history_screen.dart          # Conversion history with search, time grouping
+│   └── trend_screen.dart            # Line chart with period selector, menu/settings dialogs
+└── main.dart                        # App entry, dependency wiring, navigation, dual theme
 ```
 
 ### Principle Compliance
@@ -90,19 +106,19 @@ lib/
 - From/To currency cards with flags and chevrons
 - Swap button between cards
 - Rate info pill showing live rate
+- Dedicated **ResultCard** displaying converted amount in large text (36px), with loading spinner, error state, and placeholder
 - Market Rates table (Our Buy Price, Our Sell Price, Interbank Mid)
 - Pill-shaped "Convert" button
 
 ### History
-- Dark navy theme (`#1E2B36`) matching the converter
+- Adaptive theme colors matching the current mode
 - Records grouped by Today / Yesterday / Older
 - Weekly Volume visualization (MTWTFSS dots)
 - Swipe-to-delete with confirmation dialog
 - Working search button with real-time filtering
-- Working menu and settings buttons
 
 ### Trends
-- Dark navy theme with `USD / EUR` pair header
+- Adaptive theme with `USD / EUR` pair header
 - Rate with percentage change pill
 - Period chips: 7D, 30D, 90D, 1Y
 - Interactive line chart with tooltips
@@ -112,14 +128,19 @@ lib/
 - Working menu and settings buttons
 
 ### Currency Picker
-- Light sage theme bottom sheet
+- Adapts to current light/dark theme
 - Popular currencies section (USD, EUR, GBP, JPY)
 - All currencies list with flags and names
 - Search filtering by code or name
 
+### Settings
+- Accessible from the Trend screen settings icon
+- About section with app version
+- Dark Mode toggle switch (persisted via Hive)
+
 ## Testing
 
-61 tests across unit, widget, and integration layers using `flutter_test` and `integration_test`. Fakes over mocks for repository/service doubles.
+60 tests across unit, widget, and integration layers using `flutter_test` and `integration_test`. Fakes over mocks for repository/service doubles.
 
 ```bash
 flutter test              # Run all unit + widget tests
@@ -146,7 +167,6 @@ test/
 │   ├── history_screen_test.dart              # 5 tests — header, empty state, records, dialog
 │   ├── trend_screen_test.dart                # 5 tests — pair header, chips, sentiment, alert
 │   └── currency_picker_screen_test.dart      # 5 tests — header, popular, search, close
-└── widget_test.dart                          # 1 smoke test
 integration_test/
 └── app_test.dart                             # 4 integration tests — full flow, swap, save, error
 ```

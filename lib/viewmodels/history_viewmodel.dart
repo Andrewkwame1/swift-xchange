@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../models/history_state.dart';
 import '../models/conversion_record.dart';
 import '../repositories/conversion_repository.dart';

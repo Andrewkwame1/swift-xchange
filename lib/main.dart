@@ -7,6 +7,8 @@ import 'repositories/conversion_repository.dart';
 import 'viewmodels/converter_viewmodel.dart';
 import 'viewmodels/history_viewmodel.dart';
 import 'viewmodels/trend_viewmodel.dart';
+import 'viewmodels/theme_viewmodel.dart';
+import 'theme/app_colors.dart';
 import 'screens/home_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/trend_screen.dart';
@@ -14,12 +16,10 @@ import 'screens/trend_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Services (stateless external wrappers)
   final apiService = ApiService();
   final storageService = StorageService();
   await storageService.init();
 
-  // Repositories (SSOT — consume Services, transform to domain models)
   final currencyRepository = CurrencyRepository(apiService: apiService);
   final conversionRepository =
       ConversionRepository(storageService: storageService);
@@ -27,24 +27,29 @@ void main() async {
   runApp(SwitXchangeApp(
     currencyRepository: currencyRepository,
     conversionRepository: conversionRepository,
+    storageService: storageService,
   ));
 }
 
 class SwitXchangeApp extends StatelessWidget {
   final CurrencyRepository currencyRepository;
   final ConversionRepository conversionRepository;
+  final StorageService storageService;
 
   const SwitXchangeApp({
     super.key,
     required this.currencyRepository,
     required this.conversionRepository,
+    required this.storageService,
   });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // ViewModels (consume Repositories, expose immutable state to UI)
+        ChangeNotifierProvider(
+          create: (_) => ThemeViewModel(storageService: storageService),
+        ),
         ChangeNotifierProvider(
           create: (_) => ConverterViewModel(
             currencyRepository: currencyRepository,
@@ -62,20 +67,35 @@ class SwitXchangeApp extends StatelessWidget {
           ),
         ),
       ],
-      child: MaterialApp(
-        title: 'SwitXchange',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: const Color(0xFF1E2B36),
-          fontFamily: 'Poppins',
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFFEAF3EC),
-            secondary: Color(0xFF8CA3AE),
-            surface: Color(0xFF2A3B47),
-          ),
-        ),
-        home: const MainNavigation(),
+      child: Consumer<ThemeViewModel>(
+        builder: (context, themeVm, _) {
+          return MaterialApp(
+            title: 'SwitXchange',
+            debugShowCheckedModeBanner: false,
+            themeMode: themeVm.flutterThemeMode,
+            theme: ThemeData(
+              brightness: Brightness.light,
+              scaffoldBackgroundColor: const Color(0xFFF5F7F5),
+              fontFamily: 'Poppins',
+              colorScheme: const ColorScheme.light(
+                primary: Color(0xFF1C2B21),
+                secondary: Color(0xFF5A7060),
+                surface: Color(0xFFFFFFFF),
+              ),
+            ),
+            darkTheme: ThemeData(
+              brightness: Brightness.dark,
+              scaffoldBackgroundColor: const Color(0xFF1E2B36),
+              fontFamily: 'Poppins',
+              colorScheme: const ColorScheme.dark(
+                primary: Color(0xFFEAF3EC),
+                secondary: Color(0xFF8CA3AE),
+                surface: Color(0xFF2A3B47),
+              ),
+            ),
+            home: const MainNavigation(),
+          );
+        },
       ),
     );
   }
@@ -99,13 +119,14 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E2B36),
+        decoration: BoxDecoration(
+          color: colors.scaffold,
           border: Border(
-            top: BorderSide(color: Color(0xFF2A3B47), width: 1),
+            top: BorderSide(color: colors.border, width: 1),
           ),
         ),
         child: NavigationBar(
@@ -116,27 +137,26 @@ class _MainNavigationState extends State<MainNavigation> {
               context.read<HistoryViewModel>().loadHistory();
             }
           },
-          backgroundColor: const Color(0xFF1E2B36),
-          indicatorColor: const Color(0xFFEAF3EC).withValues(alpha: 0.1),
+          backgroundColor: colors.scaffold,
+          indicatorColor: colors.accent.withValues(alpha: 0.1),
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           height: 72,
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.currency_exchange_rounded,
-                  color: Color(0xFF8CA3AE), size: 26),
-              selectedIcon:
-                  Icon(Icons.currency_exchange_rounded, size: 26),
+                  color: colors.textSecondary, size: 26),
+              selectedIcon: Icon(Icons.currency_exchange_rounded, size: 26),
               label: 'Converter',
             ),
             NavigationDestination(
               icon: Icon(Icons.history_rounded,
-                  color: Color(0xFF8CA3AE), size: 26),
+                  color: colors.textSecondary, size: 26),
               selectedIcon: Icon(Icons.history_rounded, size: 26),
               label: 'History',
             ),
             NavigationDestination(
               icon: Icon(Icons.show_chart_rounded,
-                  color: Color(0xFF8CA3AE), size: 26),
+                  color: colors.textSecondary, size: 26),
               selectedIcon: Icon(Icons.show_chart_rounded, size: 26),
               label: 'Trends',
             ),

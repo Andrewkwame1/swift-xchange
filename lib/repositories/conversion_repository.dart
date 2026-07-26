@@ -4,8 +4,7 @@ import '../services/storage_service.dart';
 class ConversionRepository {
   final StorageService _storageService;
 
-  ConversionRepository({required StorageService storageService})
-      : _storageService = storageService; // ignore: prefer_initializing_formals
+  ConversionRepository({required this._storageService});
 
   List<ConversionRecord> getAll() {
     return _storageService.getConversions();

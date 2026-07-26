@@ -2,36 +2,52 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  static const String _baseUrl = 'https://api.frankfurter.dev/v1';
+  static const String _fawazBase =
+      'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1';
+  static const String _fawazFallback =
+      'https://latest.currency-api.pages.dev/v1';
+  static const String _frankfurterBase = 'https://api.frankfurter.dev/v2';
 
   final http.Client _httpClient;
 
   ApiService({http.Client? httpClient})
-    : _httpClient = httpClient ?? http.Client();
+      : _httpClient = httpClient ?? http.Client();
 
   Future<Map<String, double>> getLatestRates({
     required String base,
     List<String>? symbols,
   }) async {
-    final queryParams = <String, String>{'base': base};
+    final baseLower = base.toLowerCase();
+    final uri = Uri.parse('$_fawazBase/currencies/$baseLower.json');
+
+    Map<String, dynamic> data;
+    try {
+      data = await _fetchJson(uri);
+    } catch (_) {
+      final fallbackUri =
+          Uri.parse('$_fawazFallback/currencies/$baseLower.json');
+      data = await _fetchJson(fallbackUri);
+    }
+
+    final baseRates = data[baseLower] as Map<String, dynamic>?;
+    if (baseRates == null) {
+      throw Exception('No rates found for $base');
+    }
+
     if (symbols != null && symbols.isNotEmpty) {
-      queryParams['symbols'] = symbols.join(',');
+      final filtered = <String, double>{};
+      for (final symbol in symbols) {
+        final key = symbol.toLowerCase();
+        if (baseRates.containsKey(key)) {
+          filtered[symbol] = (baseRates[key] as num).toDouble();
+        }
+      }
+      return filtered;
     }
 
-    final uri = Uri.parse(
-      '$_baseUrl/latest',
-    ).replace(queryParameters: queryParams);
-    final response = await _httpClient.get(uri);
-
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      final rates = (data['rates'] as Map<String, dynamic>).map(
-        (key, value) => MapEntry(key, (value as num).toDouble()),
-      );
-      return rates;
-    } else {
-      throw Exception('Failed to fetch latest rates: ${response.statusCode}');
-    }
+    return baseRates.map(
+      (key, value) => MapEntry(key.toUpperCase(), (value as num).toDouble()),
+    );
   }
 
   Future<double> getConversionRate({
@@ -51,13 +67,11 @@ class ApiService {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
-    final startStr =
-        '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
-    final endStr =
-        '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
+    final startStr = _formatDate(startDate);
+    final endStr = _formatDate(endDate);
 
     final uri = Uri.parse(
-      '$_baseUrl/$startStr..$endStr?base=$base&symbols=$target',
+      '$_frankfurterBase/rates?base=$base&quotes=$target&from=$startStr&to=$endStr',
     );
     final response = await _httpClient.get(uri);
 
@@ -65,12 +79,13 @@ class ApiService {
       final data = json.decode(response.body);
       final ratesMap = <String, double>{};
 
-      if (data['rates'] != null) {
-        final rates = data['rates'] as Map<String, dynamic>;
-        for (final entry in rates.entries) {
-          final dayRates = entry.value as Map<String, dynamic>;
-          if (dayRates.containsKey(target)) {
-            ratesMap[entry.key] = (dayRates[target] as num).toDouble();
+      if (data is List) {
+        for (final entry in data) {
+          if (entry is Map<String, dynamic> &&
+              entry.containsKey('date') &&
+              entry.containsKey('rate')) {
+            ratesMap[entry['date'] as String] =
+                (entry['rate'] as num).toDouble();
           }
         }
       }
@@ -81,5 +96,17 @@ class ApiService {
         'Failed to fetch historical rates: ${response.statusCode}',
       );
     }
+  }
+
+  Future<Map<String, dynamic>> _fetchJson(Uri uri) async {
+    final response = await _httpClient.get(uri);
+    if (response.statusCode == 200) {
+      return json.decode(response.body) as Map<String, dynamic>;
+    }
+    throw Exception('Failed to fetch rates: ${response.statusCode}');
+  }
+
+  static String _formatDate(DateTime date) {
+    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 }

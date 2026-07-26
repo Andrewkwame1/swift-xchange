@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import '../theme/app_colors.dart';
 import '../viewmodels/history_viewmodel.dart';
 import '../models/conversion_record.dart';
 
@@ -9,55 +10,23 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF1E2B36),
+      backgroundColor: colors.scaffold,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => _showMenu(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2A3B47),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.menu_rounded,
-                        color: Color(0xFFEAF3EC),
-                        size: 26,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'SwiftXchange',
                     style: TextStyle(
-                      color: Color(0xFFEAF3EC),
+                      color: colors.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: () => _showSettings(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2A3B47),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.settings_rounded,
-                        color: Color(0xFFEAF3EC),
-                        size: 26,
-                      ),
                     ),
                   ),
                 ],
@@ -65,7 +34,6 @@ class HistoryScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // Title Section
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Row(
@@ -74,10 +42,10 @@ class HistoryScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'History',
                           style: TextStyle(
-                            color: Color(0xFFEAF3EC),
+                            color: colors.textPrimary,
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
                           ),
@@ -86,9 +54,7 @@ class HistoryScreen extends StatelessWidget {
                         Text(
                           'Review your recent exchange activity',
                           style: TextStyle(
-                            color: const Color(
-                              0xFFEAF3EC,
-                            ).withValues(alpha: 0.6),
+                            color: colors.textSecondary.withValues(alpha: 0.6),
                             fontSize: 14,
                           ),
                         ),
@@ -102,15 +68,15 @@ class HistoryScreen extends StatelessWidget {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: vm.isSearching
-                              ? const Color(0xFF3D5060)
-                              : const Color(0xFF2A3B47),
+                              ? colors.accent
+                              : colors.surface,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
                           vm.isSearching
                               ? Icons.close_rounded
                               : Icons.search_rounded,
-                          color: const Color(0xFFEAF3EC),
+                          color: colors.textPrimary,
                           size: 24,
                         ),
                       ),
@@ -125,12 +91,12 @@ class HistoryScreen extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2A3B47),
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.delete_outline_rounded,
-                            color: Color(0xFFEAF3EC),
+                            color: colors.textPrimary,
                             size: 24,
                           ),
                         ),
@@ -141,7 +107,6 @@ class HistoryScreen extends StatelessWidget {
               ),
             ),
 
-            // Search Bar
             Consumer<HistoryViewModel>(
               builder: (context, vm, _) {
                 if (!vm.isSearching) return const SizedBox.shrink();
@@ -150,25 +115,25 @@ class HistoryScreen extends StatelessWidget {
                   child: Container(
                     height: 52,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A3B47),
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: TextField(
                       autofocus: true,
                       onChanged: (value) => vm.setSearchQuery(value),
-                      style: const TextStyle(
-                        color: Color(0xFFEAF3EC),
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 15,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Search conversions...',
-                        hintStyle: const TextStyle(
-                          color: Color(0xFF8CA3AE),
+                        hintStyle: TextStyle(
+                          color: colors.textSecondary,
                           fontSize: 15,
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.search_rounded,
-                          color: Color(0xFF8CA3AE),
+                          color: colors.textSecondary,
                           size: 22,
                         ),
                         border: InputBorder.none,
@@ -185,7 +150,6 @@ class HistoryScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // History List
             Expanded(
               child: Consumer<HistoryViewModel>(
                 builder: (context, vm, _) {
@@ -198,15 +162,13 @@ class HistoryScreen extends StatelessWidget {
                         children: [
                           Container(
                             padding: const EdgeInsets.all(20),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF2A3B47),
+                            decoration: BoxDecoration(
+                              color: colors.surface,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.receipt_long_rounded,
-                              color: const Color(
-                                0xFFEAF3EC,
-                              ).withValues(alpha: 0.3),
+                              color: colors.textPrimary.withValues(alpha: 0.3),
                               size: 48,
                             ),
                           ),
@@ -214,9 +176,7 @@ class HistoryScreen extends StatelessWidget {
                           Text(
                             'No conversions yet',
                             style: TextStyle(
-                              color: const Color(
-                                0xFFEAF3EC,
-                              ).withValues(alpha: 0.5),
+                              color: colors.textPrimary.withValues(alpha: 0.5),
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
                             ),
@@ -225,9 +185,7 @@ class HistoryScreen extends StatelessWidget {
                           Text(
                             'Your saved conversions will appear here',
                             style: TextStyle(
-                              color: const Color(
-                                0xFFEAF3EC,
-                              ).withValues(alpha: 0.3),
+                              color: colors.textPrimary.withValues(alpha: 0.3),
                               fontSize: 14,
                             ),
                           ),
@@ -241,14 +199,13 @@ class HistoryScreen extends StatelessWidget {
                       child: Text(
                         'No results for "${vm.searchQuery}"',
                         style: TextStyle(
-                          color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                          color: colors.textPrimary.withValues(alpha: 0.5),
                           fontSize: 16,
                         ),
                       ),
                     );
                   }
 
-                  // Group records by date
                   final now = DateTime.now();
                   final today = DateTime(now.year, now.month, now.day);
                   final yesterday = today.subtract(const Duration(days: 1));
@@ -299,17 +256,16 @@ class HistoryScreen extends StatelessWidget {
                           ...olderRecords.map((r) => _HistoryTile(record: r)),
                         ],
 
-                        // Weekly Volume
                         const SizedBox(height: 24),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Weekly Volume',
                                 style: TextStyle(
-                                  color: Color(0xFFEAF3EC),
+                                  color: colors.textPrimary,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -361,167 +317,30 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-  void _showMenu(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF2A3B47),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF8CA3AE),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'SwiftXchange',
-              style: TextStyle(
-                color: Color(0xFFEAF3EC),
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Currency Converter v1.0.0',
-              style: TextStyle(
-                color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 20),
-            _MenuItem(
-              icon: Icons.currency_exchange_rounded,
-              label: 'Converter',
-              onTap: () {
-                Navigator.pop(ctx);
-                // Already on converter if coming from home
-              },
-            ),
-            _MenuItem(
-              icon: Icons.history_rounded,
-              label: 'History',
-              onTap: () => Navigator.pop(ctx),
-            ),
-            _MenuItem(
-              icon: Icons.show_chart_rounded,
-              label: 'Trends',
-              onTap: () {
-                Navigator.pop(ctx);
-              },
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showSettings(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF2A3B47),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Settings',
-          style: TextStyle(
-            color: Color(0xFFEAF3EC),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.info_outline, color: Color(0xFF8CA3AE)),
-              title: const Text(
-                'About',
-                style: TextStyle(color: Color(0xFFEAF3EC)),
-              ),
-              subtitle: Text(
-                'SwiftXchange v1.0.0',
-                style: TextStyle(
-                  color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
-                  fontSize: 12,
-                ),
-              ),
-              onTap: () => Navigator.pop(ctx),
-              contentPadding: EdgeInsets.zero,
-            ),
-            const Divider(color: Color(0xFF3D5060)),
-            ListTile(
-              leading: const Icon(
-                Icons.color_lens_rounded,
-                color: Color(0xFF8CA3AE),
-              ),
-              title: const Text(
-                'Dark Mode',
-                style: TextStyle(color: Color(0xFFEAF3EC)),
-              ),
-              subtitle: Text(
-                'Always on',
-                style: TextStyle(
-                  color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
-                  fontSize: 12,
-                ),
-              ),
-              trailing: const Icon(
-                Icons.check_circle,
-                color: Color(0xFF8CA3AE),
-                size: 20,
-              ),
-              onTap: () => Navigator.pop(ctx),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Close',
-              style: TextStyle(color: Color(0xFF8CA3AE)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _confirmClear(BuildContext context, HistoryViewModel vm) {
+    final colors = AppColors.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF2A3B47),
+        backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
+        title: Text(
           'Clear History',
           style: TextStyle(
-            color: Color(0xFFEAF3EC),
+            color: colors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: const Text(
+        content: Text(
           'Delete all conversion records?',
-          style: TextStyle(color: Color(0xFF8CA3AE)),
+          style: TextStyle(color: colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               'Cancel',
-              style: TextStyle(color: Color(0xFF8CA3AE)),
+              style: TextStyle(color: colors.textSecondary),
             ),
           ),
           TextButton(
@@ -529,47 +348,13 @@ class HistoryScreen extends StatelessWidget {
               vm.clearAll();
               Navigator.pop(ctx);
             },
-            child: const Text(
+            child: Text(
               'Clear',
-              style: TextStyle(color: Color(0xFFEAF3EC)),
+              style: TextStyle(color: colors.textPrimary),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MenuItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _MenuItem({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: const Color(0xFFEAF3EC)),
-      title: Text(
-        label,
-        style: const TextStyle(
-          color: Color(0xFFEAF3EC),
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      trailing: const Icon(
-        Icons.chevron_right_rounded,
-        color: Color(0xFF8CA3AE),
-      ),
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
   }
 }
@@ -581,12 +366,13 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
       child: Text(
         title,
         style: TextStyle(
-          color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+          color: colors.textPrimary.withValues(alpha: 0.5),
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
@@ -602,6 +388,7 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Dismissible(
       key: Key(record.id),
       direction: DismissDirection.endToStart,
@@ -609,11 +396,11 @@ class _HistoryTile extends StatelessWidget {
         context.read<HistoryViewModel>().deleteRecord(record.id);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
+            content: Text(
               'Conversion deleted',
-              style: TextStyle(color: Color(0xFFEAF3EC)),
+              style: TextStyle(color: colors.textPrimary),
             ),
-            backgroundColor: const Color(0xFF3D5060),
+            backgroundColor: colors.accent,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -626,12 +413,12 @@ class _HistoryTile extends StatelessWidget {
         padding: const EdgeInsets.only(right: 24),
         margin: const EdgeInsets.only(bottom: 10, left: 24, right: 24),
         decoration: BoxDecoration(
-          color: const Color(0xFF3D5060),
+          color: colors.accent,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.delete_rounded,
-          color: Color(0xFFEAF3EC),
+          color: colors.textPrimary,
           size: 28,
         ),
       ),
@@ -639,37 +426,35 @@ class _HistoryTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10, left: 24, right: 24),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A3B47),
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
-            // Icon
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF3D5060),
+                color: colors.accent,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 record.fromCurrency == 'USD'
                     ? Icons.currency_exchange_rounded
                     : Icons.sync_alt_rounded,
-                color: const Color(0xFFEAF3EC),
+                color: colors.textPrimary,
                 size: 20,
               ),
             ),
             const SizedBox(width: 14),
 
-            // Details
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     '${record.fromCurrency} to ${record.toCurrency}',
-                    style: const TextStyle(
-                      color: Color(0xFFEAF3EC),
+                    style: TextStyle(
+                      color: colors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -678,7 +463,7 @@ class _HistoryTile extends StatelessWidget {
                   Text(
                     DateFormat('hh:mm a').format(record.timestamp),
                     style: TextStyle(
-                      color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                      color: colors.textPrimary.withValues(alpha: 0.5),
                       fontSize: 12,
                     ),
                   ),
@@ -686,14 +471,13 @@ class _HistoryTile extends StatelessWidget {
               ),
             ),
 
-            // Amounts
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   '${record.result.toStringAsFixed(2)} ${record.toCurrency}',
-                  style: const TextStyle(
-                    color: Color(0xFFEAF3EC),
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -702,7 +486,7 @@ class _HistoryTile extends StatelessWidget {
                 Text(
                   '\$${record.amount.toStringAsFixed(2)}',
                   style: TextStyle(
-                    color: const Color(0xFFEAF3EC).withValues(alpha: 0.5),
+                    color: colors.textPrimary.withValues(alpha: 0.5),
                     fontSize: 12,
                   ),
                 ),
@@ -723,13 +507,14 @@ class _WeekDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Column(
       children: [
         Container(
           width: 32,
           height: 32,
           decoration: BoxDecoration(
-            color: hasData ? const Color(0xFF3D5060) : const Color(0xFF2A3B47),
+            color: hasData ? colors.accent : colors.surface,
             shape: BoxShape.circle,
           ),
           child: Center(
@@ -737,8 +522,8 @@ class _WeekDot extends StatelessWidget {
               label,
               style: TextStyle(
                 color: hasData
-                    ? const Color(0xFFEAF3EC)
-                    : const Color(0xFFEAF3EC).withValues(alpha: 0.3),
+                    ? colors.textPrimary
+                    : colors.textPrimary.withValues(alpha: 0.3),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/currency.dart';
+import '../theme/app_colors.dart';
 
 class CurrencyPickerScreen extends StatefulWidget {
   const CurrencyPickerScreen({super.key});
@@ -28,89 +29,56 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
         .toList();
   }
 
-  List<Currency> get _allCurrencies {
-    if (_searchQuery.isNotEmpty) return _filteredCurrencies;
-    return Currency.allCurrencies;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return DraggableScrollableSheet(
       initialChildSize: 0.92,
       minChildSize: 0.5,
       maxChildSize: 0.95,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFFDCEBDD),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: colors.currencyPickerBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
             children: [
-              // Handle
               Container(
                 margin: const EdgeInsets.only(top: 12),
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF66786C),
+                  color: colors.currencyPickerHandle,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
 
-              // Header
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2E3D34),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.menu_rounded,
-                        color: Color(0xFF1C2B21),
-                        size: 26,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Text(
+                    Text(
                       'SwiftXchange',
                       style: TextStyle(
-                        color: Color(0xFF1C2B21),
+                        color: colors.currencyPickerText,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFC7DFC9),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.settings_rounded,
-                        color: Color(0xFF1C2B21),
-                        size: 26,
                       ),
                     ),
                   ],
                 ),
               ),
 
-              // Title
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    const Text(
+                    Text(
                       'Select Currency',
                       style: TextStyle(
-                        color: Color(0xFF1C2B21),
+                        color: colors.currencyPickerText,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                       ),
@@ -118,9 +86,9 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
                     const Spacer(),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: Color(0xFF66786C),
+                        color: colors.currencyPickerMuted,
                         size: 28,
                       ),
                     ),
@@ -130,29 +98,29 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
 
               const SizedBox(height: 16),
 
-              // Search Bar
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Container(
                   height: 52,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC7DFC9),
+                    color: colors.currencyPickerSearchBar,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: TextField(
                     autofocus: true,
-                    onChanged: (value) => setState(() => _searchQuery = value),
-                    style: const TextStyle(
-                        color: Color(0xFF1C2B21), fontSize: 15),
+                    onChanged: (value) =>
+                        setState(() => _searchQuery = value),
+                    style: TextStyle(
+                        color: colors.currencyPickerText, fontSize: 15),
                     decoration: InputDecoration(
                       hintText: 'Search currencies...',
-                      hintStyle: const TextStyle(
-                        color: Color(0xFF66786C),
+                      hintStyle: TextStyle(
+                        color: colors.currencyPickerMuted,
                         fontSize: 15,
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: Color(0xFF66786C),
+                        color: colors.currencyPickerMuted,
                         size: 22,
                       ),
                       border: InputBorder.none,
@@ -165,13 +133,11 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
 
               const SizedBox(height: 16),
 
-              // Currency List
               Expanded(
                 child: ListView(
                   controller: scrollController,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    // Popular Section (only show when not searching)
                     if (_searchQuery.isEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -179,7 +145,8 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
                         child: Text(
                           'Popular',
                           style: TextStyle(
-                            color: const Color(0xFF1C2B21).withValues(alpha: 0.5),
+                            color: colors.currencyPickerText
+                                .withValues(alpha: 0.5),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -193,22 +160,20 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
                       const SizedBox(height: 16),
                     ],
 
-                    // All Currencies Section
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 8),
                       child: Text(
                         _searchQuery.isEmpty ? 'All Currencies' : 'Results',
                         style: TextStyle(
-                          color: const Color(0xFF1C2B21).withValues(alpha: 0.5),
+                          color: colors.currencyPickerText
+                              .withValues(alpha: 0.5),
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    ...(_searchQuery.isEmpty
-                            ? _allCurrencies
-                            : _filteredCurrencies)
+                    ..._filteredCurrencies
                         .map((currency) => _CurrencyTile(
                               currency: currency,
                               onTap: () =>
@@ -236,6 +201,7 @@ class _CurrencyTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       child: Material(
@@ -246,7 +212,7 @@ class _CurrencyTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFC7DFC9),
+              color: colors.currencyPickerTile,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -262,8 +228,8 @@ class _CurrencyTile extends StatelessWidget {
                     children: [
                       Text(
                         currency.code,
-                        style: const TextStyle(
-                          color: Color(0xFF1C2B21),
+                        style: TextStyle(
+                          color: colors.currencyPickerText,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -271,17 +237,17 @@ class _CurrencyTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         currency.name,
-                        style: const TextStyle(
-                          color: Color(0xFF66786C),
+                        style: TextStyle(
+                          color: colors.currencyPickerMuted,
                           fontSize: 13,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF66786C),
+                  color: colors.currencyPickerMuted,
                   size: 22,
                 ),
               ],

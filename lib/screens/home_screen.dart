@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../models/currency.dart';
+import '../theme/app_colors.dart';
 import '../viewmodels/converter_viewmodel.dart';
 import 'currency_picker_screen.dart';
+
+String _formatResult(double value) {
+  if (value == 0) return '0';
+  if (value.abs() >= 1e15) return NumberFormat.compact().format(value);
+  if (value.abs() >= 1e6) return NumberFormat.compact().format(value);
+  return NumberFormat('#,##0.##').format(value);
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -44,8 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF1E2B36),
+      backgroundColor: colors.scaffold,
       body: SafeArea(
         child: Consumer<ConverterViewModel>(
           builder: (context, vm, _) {
@@ -56,30 +66,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 20),
-                  // App Title
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2A3B47),
+                          color: colors.surface,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.currency_exchange,
-                          color: Color(0xFFEAF3EC),
+                          color: colors.textPrimary,
                           size: 28,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'SwiftXchange',
                             style: TextStyle(
-                              color: Color(0xFFEAF3EC),
+                              color: colors.textPrimary,
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
                               letterSpacing: -0.5,
@@ -91,31 +100,29 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 36),
 
-                  // Amount to Exchange Label
-                  const Text(
+                  Text(
                     'Amount to exchange',
                     style: TextStyle(
-                      color: Color(0xFF8CA3AE),
+                      color: colors.textSecondary,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 12),
 
-                  // Amount Input
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A3B47),
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       children: [
                         Text(
                           state.fromCurrencyObj?.symbol ?? '\u0024',
-                          style: const TextStyle(
-                            color: Color(0xFFEAF3EC),
+                          style: TextStyle(
+                            color: colors.textPrimary,
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
                           ),
@@ -127,8 +134,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             keyboardType:
                                 const TextInputType.numberWithOptions(
                                     decimal: true),
-                            style: const TextStyle(
-                              color: Color(0xFFEAF3EC),
+                            style: TextStyle(
+                              color: colors.textPrimary,
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
                             ),
@@ -138,11 +145,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 vm.setAmount(parsed);
                               }
                             },
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               border: InputBorder.none,
                               hintText: '0.00',
                               hintStyle: TextStyle(
-                                color: Color(0xFF8CA3AE),
+                                color: colors.textSecondary,
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -155,28 +162,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 12),
 
-                  // Rate Info Pill
                   if (state.rate > 0)
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2A3B47),
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.info_outline,
-                            color: Color(0xFF8CA3AE),
+                            color: colors.textSecondary,
                             size: 16,
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '1 ${state.fromCurrency} = ${state.rate.toStringAsFixed(2)} ${state.toCurrency}',
-                            style: const TextStyle(
-                              color: Color(0xFF8CA3AE),
+                            '1 ${state.fromCurrency} = ${NumberFormat('#,##0.####').format(state.rate)} ${state.toCurrency}',
+                            style: TextStyle(
+                              color: colors.textSecondary,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
@@ -187,20 +193,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 16),
 
-                  // Swap Button
                   Center(
                     child: GestureDetector(
                       onTap: _swap,
                       child: Container(
                         width: 48,
                         height: 48,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF2A3B47),
+                        decoration: BoxDecoration(
+                          color: colors.surface,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.swap_vert,
-                          color: Color(0xFFEAF3EC),
+                          color: colors.textPrimary,
                           size: 24,
                         ),
                       ),
@@ -209,7 +214,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 16),
 
-                  // From Currency Card
                   _CurrencyCard(
                     label: 'From',
                     currency: state.fromCurrencyObj,
@@ -218,45 +222,53 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 12),
 
-                  // To Currency Card
                   _CurrencyCard(
                     label: 'To',
                     currency: state.toCurrencyObj,
                     onTap: () => _openCurrencyPicker(false),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  _ResultCard(
                     result: state.isLoading
                         ? null
                         : state.hasError
                             ? null
-                            : state.result.toStringAsFixed(2),
+                            : _formatResult(state.result),
+                    isLoading: state.isLoading,
+                    hasError: state.hasError,
+                    errorMessage: state.errorMessage,
+                    fromCurrency: state.fromCurrency,
+                    toCurrency: state.toCurrency,
+                    rate: state.rate,
                   ),
 
                   const SizedBox(height: 24),
 
-                  // Market Rates Section
-                  const Text(
+                  Text(
                     'Market Rates',
                     style: TextStyle(
-                      color: Color(0xFFEAF3EC),
+                      color: colors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Last updated: 1m ago',
                     style: TextStyle(
-                      color: Color(0xFF8CA3AE),
+                      color: colors.textSecondary,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 12),
 
-                  // Market Rates Table
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A3B47),
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -266,36 +278,38 @@ class _HomeScreenState extends State<HomeScreen> {
                           value: 'Rate',
                           isHeader: true,
                         ),
-                        const Divider(color: Color(0xFF3D5060), height: 20),
+                        Divider(color: colors.divider, height: 20),
                         _RateRow(
                           label: 'Our Buy Price',
                           value: state.rate > 0
-                              ? (state.rate * 1.012).toStringAsFixed(4)
-                              : '—',
+                              ? NumberFormat('#,##0.####')
+                                  .format(state.rate * 1.012)
+                              : '\u2014',
                         ),
                         const SizedBox(height: 12),
                         _RateRow(
                           label: 'Our Sell Price',
                           value: state.rate > 0
-                              ? (state.rate * 0.988).toStringAsFixed(4)
-                              : '—',
+                              ? NumberFormat('#,##0.####')
+                                  .format(state.rate * 0.988)
+                              : '\u2014',
                         ),
                         const SizedBox(height: 12),
                         _RateRow(
                           label: 'Interbank Mid',
                           value: state.rate > 0
-                              ? state.rate.toStringAsFixed(4)
-                              : '—',
+                              ? NumberFormat('#,##0.####').format(state.rate)
+                              : '\u2014',
                         ),
                       ],
                     ),
                   ),
 
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Live precision pricing enabled.',
                     style: TextStyle(
-                      color: Color(0xFF8CA3AE),
+                      color: colors.textSecondary,
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
                     ),
@@ -303,7 +317,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Convert Button
                   SizedBox(
                     width: double.infinity,
                     height: 56,
@@ -316,15 +329,16 @@ class _HomeScreenState extends State<HomeScreen> {
                               if (mounted) {
                                 messenger.showSnackBar(
                                   SnackBar(
-                                    content: const Text(
+                                    content: Text(
                                       'Conversion saved to history',
-                                      style: TextStyle(color: Color(0xFF1E2B36)),
+                                      style: TextStyle(
+                                          color: colors.scaffold),
                                     ),
-                                    backgroundColor:
-                                        const Color(0xFFEAF3EC),
+                                    backgroundColor: colors.textPrimary,
                                     behavior: SnackBarBehavior.floating,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius:
+                                          BorderRadius.circular(12),
                                     ),
                                   ),
                                 );
@@ -332,10 +346,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             }
                           : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEAF3EC),
-                        foregroundColor: const Color(0xFF1E2B36),
-                        disabledBackgroundColor: const Color(0xFF3D5060),
-                        disabledForegroundColor: const Color(0xFF8CA3AE),
+                        backgroundColor: colors.textPrimary,
+                        foregroundColor: colors.scaffold,
+                        disabledBackgroundColor: colors.accent,
+                        disabledForegroundColor: colors.textSecondary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),
                         ),
@@ -365,24 +379,23 @@ class _CurrencyCard extends StatelessWidget {
   final String label;
   final Currency? currency;
   final VoidCallback onTap;
-  final String? result;
 
   const _CurrencyCard({
     required this.label,
     required this.currency,
     required this.onTap,
-    this.result,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A3B47),
+          color: colors.surface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -392,8 +405,8 @@ class _CurrencyCard extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Color(0xFF8CA3AE),
+                  style: TextStyle(
+                    color: colors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -408,8 +421,8 @@ class _CurrencyCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Text(
                       '${currency?.code ?? ''} - ${currency?.name ?? ''}',
-                      style: const TextStyle(
-                        color: Color(0xFFEAF3EC),
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -419,23 +432,131 @@ class _CurrencyCard extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            if (result != null)
-              Text(
-                result!,
-                style: const TextStyle(
-                  color: Color(0xFFEAF3EC),
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              )
-            else
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Color(0xFF8CA3AE),
-                size: 28,
-              ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: colors.textSecondary,
+              size: 28,
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ResultCard extends StatelessWidget {
+  final String? result;
+  final bool isLoading;
+  final bool hasError;
+  final String? errorMessage;
+  final String? fromCurrency;
+  final String? toCurrency;
+  final double rate;
+
+  const _ResultCard({
+    required this.result,
+    required this.isLoading,
+    required this.hasError,
+    this.errorMessage,
+    this.fromCurrency,
+    this.toCurrency,
+    required this.rate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Converted Amount',
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (isLoading)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    color: colors.textSecondary,
+                    strokeWidth: 2.5,
+                  ),
+                ),
+              ),
+            )
+          else if (hasError)
+            Row(
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  color: colors.textSecondary,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    errorMessage ?? 'Conversion failed',
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else if (result != null)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  result!,
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontSize: 36,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (toCurrency != null)
+                  Text(
+                    toCurrency!,
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+              ],
+            )
+          else
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'Enter an amount to see the result',
+                  style: TextStyle(
+                    color: colors.textSecondary.withValues(alpha: 0.6),
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -454,15 +575,14 @@ class _RateRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
           style: TextStyle(
-            color: isHeader
-                ? const Color(0xFF8CA3AE)
-                : const Color(0xFFEAF3EC),
+            color: isHeader ? colors.textSecondary : colors.textPrimary,
             fontSize: 14,
             fontWeight: isHeader ? FontWeight.w600 : FontWeight.w500,
           ),
@@ -470,9 +590,7 @@ class _RateRow extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            color: isHeader
-                ? const Color(0xFF8CA3AE)
-                : const Color(0xFFEAF3EC),
+            color: isHeader ? colors.textSecondary : colors.textPrimary,
             fontSize: 14,
             fontWeight: isHeader ? FontWeight.w600 : FontWeight.w500,
           ),
