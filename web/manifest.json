@@ -1,6 +1,6 @@
 {
-    "name": "swit_xchange",
-    "short_name": "swit_xchange",
+    "name": "SwiftXchange",
+    "short_name": "SwiftXchange",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

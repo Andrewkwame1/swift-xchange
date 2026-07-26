@@ -70,7 +70,7 @@ class SwitXchangeApp extends StatelessWidget {
       child: Consumer<ThemeViewModel>(
         builder: (context, themeVm, _) {
           return MaterialApp(
-            title: 'SwitXchange',
+            title: 'SwiftXchange',
             debugShowCheckedModeBanner: false,
             themeMode: themeVm.flutterThemeMode,
             theme: ThemeData(
