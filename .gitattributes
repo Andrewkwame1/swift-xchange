@@ -1,0 +1,8 @@
+# Set default behavior to automatic text conversion.
+* text=auto
+
+# Enforce LF line endings for Dart files so dart format is deterministic across OS
+*.dart text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
