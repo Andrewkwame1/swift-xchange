@@ -319,7 +319,7 @@ class HistoryScreen extends StatelessWidget {
 
   void _confirmClear(BuildContext context, HistoryViewModel vm) {
     final colors = AppColors.of(context);
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surface,

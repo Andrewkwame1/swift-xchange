@@ -18,21 +18,22 @@ migrate_working_dir/
 *.iws
 .idea/
 .kombai/
-.quodo/
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
+.qodo/
+
+# VS Code (uncomment to include)
 #.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
 /build/
 /coverage/
+.metadata
 
 # Symbolication related
 app.*.symbols
@@ -40,10 +41,20 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/local.properties
+
+# iOS
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Flutter.podspec
+
+# Windows
+/windows/flutter/ephemeral/
 
 # FVM (Flutter Version Management)
 .fvm/
@@ -59,8 +70,8 @@ app.*.map.json
 # Hive generated adapters
 *.hive
 
+# DevTools
+devtools_options.yaml
+
 # Coverage
 coverage/lcov.info
-
-# Documentation
-TECHNICAL_GUIDE.md

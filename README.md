@@ -11,6 +11,7 @@ A modern Flutter currency converter with live exchange rates, conversion history
 - **Trend Charts** — interactive line chart (7/30/90 day + 1 year periods) with Market Sentiment
 - **Offline Support** — Hive-based local storage persists history across sessions
 - **Light & Dark Mode** — toggle between themes from the Settings dialog, preference persisted across sessions
+- **Security Hardened** — input validation, typed exceptions, request debouncing, AES-256 encrypted storage, certificate pinning, host allowlist, CI/CD pipeline
 
 ## Design System
 
@@ -36,8 +37,8 @@ Built with Google's "Quiet Precision" design system featuring dual themes:
 | Layer | Technology |
 |---|---|
 | State Management | Provider |
-| Local Storage | Hive + hive_flutter |
-| HTTP Client | http |
+| Local Storage | Hive + hive_flutter (AES-256 encrypted) |
+| HTTP Client | http (with PinnedHttpClient) |
 | Charts | fl_chart |
 | Date Formatting | intl |
 | Unique IDs | uuid |
@@ -66,19 +67,21 @@ lib/
 │   ├── converter_state.dart         # Immutable state for converter feature
 │   ├── history_state.dart           # Immutable state for history feature
 │   ├── trend_state.dart             # Immutable state for trend feature
-│   └── app_theme.dart               # AppThemeMode enum (light, dark, system)
+│   ├── app_theme.dart               # AppThemeMode enum (light, dark, system)
+│   └── app_exceptions.dart          # Typed exception hierarchy
 ├── theme/                           # Theme infrastructure
 │   └── app_colors.dart              # Semantic color roles for light/dark themes
 ├── services/                        # Stateless external API/DB wrappers
 │   ├── api_service.dart             # Frankfurter HTTP API client
-│   └── storage_service.dart         # Hive local storage wrapper (incl. theme prefs)
+│   ├── storage_service.dart         # Hive local storage wrapper (AES-256 encrypted)
+│   └── pinned_http_client.dart      # Certificate pinning + host allowlist
 ├── repositories/                    # SSOT — consumes Services, transforms to domain models
 │   ├── currency_repository.dart     # Exchange rate data access
 │   └── conversion_repository.dart   # Conversion history data access
 ├── viewmodels/                      # ViewModel layer — consumes Repositories, emits immutable state
-│   ├── converter_viewmodel.dart     # Manages conversion state + business logic
+│   ├── converter_viewmodel.dart     # Manages conversion state + business logic (300ms debounce)
 │   ├── history_viewmodel.dart       # Manages history CRUD
-│   ├── trend_viewmodel.dart         # Manages historical rate data + chart state
+│   ├── trend_viewmodel.dart         # Manages historical rate data + chart state (200ms debounce)
 │   └── theme_viewmodel.dart         # Manages dark/light theme state + Hive persistence
 ├── widgets/                         # Shared reusable widgets
 │   └── settings_dialog.dart         # Settings dialog with dark mode toggle
@@ -98,6 +101,23 @@ lib/
 | **Single Source of Truth** | Repositories own all domain data — caching, transformation, and mutation. |
 | **Unidirectional Data Flow** | State flows down (Repository → ViewModel → View). Events flow up (View → ViewModel → Repository). |
 | **UI as Function of State** | Each screen reads an immutable state object from its ViewModel and rebuilds reactively via `Consumer`. |
+
+## Security
+
+Comprehensive security hardening across 4 phases:
+
+| Area | Implementation |
+|---|---|
+| **Input Validation** | Currency code regex `^[A-Z]{3}$`, amount cap `1e15`, Content-Type checks, safe JSON decode |
+| **Typed Exceptions** | `CurrencyNotSupportedException`, `RateFetchException`, `HistoricalRateFetchException`, `DataCorruptionException` |
+| **Request Debouncing** | 300ms (converter), 200ms (trends) — prevents API abuse |
+| **Encrypted Storage** | AES-256 via `HiveAesCipher`, key wrapped in separate Hive box |
+| **Certificate Pinning** | `PinnedHttpClient` with host allowlist (4 domains), `badCertificateCallback` rejects invalid certs |
+| **Network Config** | `android:allowBackup="false"`, secure HTTP client injection |
+| **Static Analysis** | `strict-casts`, `strict-inference`, `strict-raw-types`, security lints |
+| **CI/CD** | Format → Analyze → Test → Build gates on every PR |
+
+See [SECURITY.md](SECURITY.md) for full details.
 
 ## Screens
 
@@ -213,3 +233,16 @@ flutter build ios    # iOS
 | `GET /v1/{start}..{end}?base={from}&symbols={to}` | Historical rate range |
 
 No authentication required. No rate limits. The `/v1` prefix is required — requests without it return 404.
+
+## CI/CD Pipeline
+
+**File**: `.github/workflows/ci.yml`
+
+Runs on every push/PR to `main`:
+1. **Format check** — `dart format --output=none --set-exit-if-changed .`
+2. **Static analysis** — `flutter analyze --no-pub` (fails on any issue)
+3. **Tests** — `flutter test --no-pub` (all 60 tests must pass)
+4. **Android build** — `flutter build apk --release`
+5. **iOS build** — `flutter build ios --release --no-codesign`
+
+**Dependabot**: `.github/dependabot.yml` — weekly updates for pub packages and GitHub Actions.

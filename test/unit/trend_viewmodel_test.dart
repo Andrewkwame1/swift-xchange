@@ -22,7 +22,7 @@ void main() {
 
     test('initial state has default USD to EUR with 7 days', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       expect(viewModel.state.fromCurrency, 'USD');
       expect(viewModel.state.toCurrency, 'EUR');
@@ -31,7 +31,7 @@ void main() {
 
     test('fetches historical rates on creation', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       expect(viewModel.state.status, TrendStatus.success);
       expect(viewModel.state.hasData, true);
@@ -39,10 +39,10 @@ void main() {
 
     test('setSelectedDays updates days and refetches', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setSelectedDays(30);
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 400));
 
       expect(viewModel.state.selectedDays, 30);
       expect(viewModel.state.historicalRates.length, 31);
@@ -50,10 +50,10 @@ void main() {
 
     test('setFromCurrency updates and refetches', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setFromCurrency('GBP');
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       expect(viewModel.state.fromCurrency, 'GBP');
       expect(viewModel.state.status, TrendStatus.success);
@@ -61,10 +61,10 @@ void main() {
 
     test('setToCurrency updates and refetches', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setToCurrency('JPY');
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       expect(viewModel.state.toCurrency, 'JPY');
     });
@@ -72,7 +72,7 @@ void main() {
     test('error state on network failure', () async {
       currencyRepo.shouldFail = true;
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       expect(viewModel.state.status, TrendStatus.error);
       expect(viewModel.state.hasError, true);
@@ -81,7 +81,7 @@ void main() {
 
     test('computed high/low/current values are correct', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       final state = viewModel.state;
       expect(state.highValue, greaterThanOrEqualTo(state.lowValue));

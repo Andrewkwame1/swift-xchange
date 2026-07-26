@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../models/app_exceptions.dart';
+import 'pinned_http_client.dart';
 
 class ApiService {
   static const String _fawazBase =
@@ -8,15 +10,24 @@ class ApiService {
       'https://latest.currency-api.pages.dev/v1';
   static const String _frankfurterBase = 'https://api.frankfurter.dev/v2';
 
+  static final _currencyCodePattern = RegExp(r'^[A-Z]{3}$');
+
   final http.Client _httpClient;
 
   ApiService({http.Client? httpClient})
-      : _httpClient = httpClient ?? http.Client();
+      : _httpClient = httpClient ?? PinnedHttpClient.production();
+
+  static bool isValidCurrencyCode(String code) =>
+      _currencyCodePattern.hasMatch(code);
 
   Future<Map<String, double>> getLatestRates({
     required String base,
     List<String>? symbols,
   }) async {
+    if (!isValidCurrencyCode(base)) {
+      throw const RateFetchException();
+    }
+
     final baseLower = base.toLowerCase();
     final uri = Uri.parse('$_fawazBase/currencies/$baseLower.json');
 
@@ -31,12 +42,13 @@ class ApiService {
 
     final baseRates = data[baseLower] as Map<String, dynamic>?;
     if (baseRates == null) {
-      throw Exception('No rates found for $base');
+      throw const RateFetchException();
     }
 
     if (symbols != null && symbols.isNotEmpty) {
       final filtered = <String, double>{};
       for (final symbol in symbols) {
+        if (!isValidCurrencyCode(symbol)) continue;
         final key = symbol.toLowerCase();
         if (baseRates.containsKey(key)) {
           filtered[symbol] = (baseRates[key] as num).toDouble();
@@ -54,11 +66,15 @@ class ApiService {
     required String from,
     required String to,
   }) async {
+    if (!isValidCurrencyCode(from) || !isValidCurrencyCode(to)) {
+      throw CurrencyNotSupportedException(from, to);
+    }
+
     final rates = await getLatestRates(base: from, symbols: [to]);
     if (rates.containsKey(to)) {
       return rates[to]!;
     }
-    throw Exception('Currency pair not available: $from -> $to');
+    throw CurrencyNotSupportedException(from, to);
   }
 
   Future<Map<String, double>> getHistoricalRates({
@@ -67,6 +83,10 @@ class ApiService {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
+    if (!isValidCurrencyCode(base) || !isValidCurrencyCode(target)) {
+      throw const HistoricalRateFetchException();
+    }
+
     final startStr = _formatDate(startDate);
     final endStr = _formatDate(endDate);
 
@@ -75,7 +95,16 @@ class ApiService {
     );
     final response = await _httpClient.get(uri);
 
-    if (response.statusCode == 200) {
+    if (response.statusCode != 200) {
+      throw const HistoricalRateFetchException();
+    }
+
+    final contentType = response.headers['content-type'] ?? '';
+    if (!contentType.contains('application/json')) {
+      throw const HistoricalRateFetchException();
+    }
+
+    try {
       final data = json.decode(response.body);
       final ratesMap = <String, double>{};
 
@@ -91,19 +120,29 @@ class ApiService {
       }
 
       return ratesMap;
-    } else {
-      throw Exception(
-        'Failed to fetch historical rates: ${response.statusCode}',
-      );
+    } catch (_) {
+      throw const HistoricalRateFetchException();
     }
   }
 
   Future<Map<String, dynamic>> _fetchJson(Uri uri) async {
     final response = await _httpClient.get(uri);
-    if (response.statusCode == 200) {
-      return json.decode(response.body) as Map<String, dynamic>;
+
+    if (response.statusCode != 200) {
+      throw const RateFetchException();
     }
-    throw Exception('Failed to fetch rates: ${response.statusCode}');
+
+    final contentType = response.headers['content-type'] ?? '';
+    if (!contentType.contains('application/json') &&
+        !contentType.contains('text/json')) {
+      throw const RateFetchException();
+    }
+
+    try {
+      return json.decode(response.body) as Map<String, dynamic>;
+    } catch (_) {
+      throw const RateFetchException();
+    }
   }
 
   static String _formatDate(DateTime date) {

@@ -532,7 +532,7 @@ class _TrendContent extends StatelessWidget {
 
   void _showMenu(BuildContext context) {
     final colors = AppColors.of(context);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(

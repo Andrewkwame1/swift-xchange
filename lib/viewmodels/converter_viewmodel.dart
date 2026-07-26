@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../models/converter_state.dart';
 import '../models/conversion_record.dart';
+import '../models/app_exceptions.dart';
 import '../repositories/currency_repository.dart';
 import '../repositories/conversion_repository.dart';
 
@@ -10,6 +12,7 @@ class ConverterViewModel extends ChangeNotifier {
   final ConversionRepository _conversionRepository;
 
   ConverterState _state = const ConverterState();
+  Timer? _debounceTimer;
 
   ConverterState get state => _state;
 
@@ -20,22 +23,31 @@ class ConverterViewModel extends ChangeNotifier {
     convert();
   }
 
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    super.dispose();
+  }
+
   void setFromCurrency(String code) {
+    if (code.length != 3) return;
     _state = _state.copyWith(fromCurrency: code);
     notifyListeners();
-    convert();
+    _debouncedConvert();
   }
 
   void setToCurrency(String code) {
+    if (code.length != 3) return;
     _state = _state.copyWith(toCurrency: code);
     notifyListeners();
-    convert();
+    _debouncedConvert();
   }
 
   void setAmount(double value) {
+    if (value > 1e15) return;
     _state = _state.copyWith(amount: value);
     notifyListeners();
-    convert();
+    _debouncedConvert();
   }
 
   void swapCurrencies() {
@@ -44,7 +56,14 @@ class ConverterViewModel extends ChangeNotifier {
       toCurrency: _state.fromCurrency,
     );
     notifyListeners();
-    convert();
+    _debouncedConvert();
+  }
+
+  void _debouncedConvert() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      convert();
+    });
   }
 
   Future<void> convert() async {
@@ -70,13 +89,15 @@ class ConverterViewModel extends ChangeNotifier {
         result: _state.amount * conversionRate,
         status: ConversionStatus.success,
       );
-    } catch (e) {
-      final message = e.toString().contains('Currency pair not available')
-          ? 'This currency pair is not supported.'
-          : 'Failed to fetch rate. Check your connection.';
+    } on CurrencyNotSupportedException {
       _state = _state.copyWith(
         status: ConversionStatus.error,
-        errorMessage: message,
+        errorMessage: 'This currency pair is not supported.',
+      );
+    } catch (_) {
+      _state = _state.copyWith(
+        status: ConversionStatus.error,
+        errorMessage: 'Failed to fetch rate. Check your connection.',
       );
     }
 

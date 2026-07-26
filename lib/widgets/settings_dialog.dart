@@ -7,7 +7,7 @@ class SettingsDialog extends StatelessWidget {
   const SettingsDialog({super.key});
 
   static void show(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (_) => const SettingsDialog(),
     );

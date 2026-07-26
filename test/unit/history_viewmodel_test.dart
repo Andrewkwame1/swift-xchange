@@ -22,7 +22,7 @@ void main() {
 
     test('initial state loads empty history', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(viewModel.state.isEmpty, true);
       expect(viewModel.state.records, isEmpty);
@@ -33,7 +33,7 @@ void main() {
       await conversionRepo.save(kSampleRecord2);
 
       viewModel = createViewModel();
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(viewModel.state.records.length, 2);
     });
@@ -43,7 +43,7 @@ void main() {
       await conversionRepo.save(kSampleRecord2);
 
       viewModel = createViewModel();
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       await viewModel.deleteRecord(kSampleRecord.id);
 
@@ -57,7 +57,7 @@ void main() {
       await conversionRepo.save(kSampleRecord3);
 
       viewModel = createViewModel();
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       await viewModel.clearAll();
 
@@ -74,7 +74,7 @@ void main() {
       });
 
       viewModel.loadHistory();
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(states, contains(true));
     });

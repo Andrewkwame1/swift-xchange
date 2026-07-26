@@ -28,7 +28,7 @@ void main() {
 
     test('initial state has default USD to EUR', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(viewModel.state.fromCurrency, 'USD');
       expect(viewModel.state.toCurrency, 'EUR');
@@ -37,7 +37,7 @@ void main() {
 
     test('converts successfully on creation', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       expect(viewModel.state.status, ConversionStatus.success);
       expect(viewModel.state.rate, 0.92);
@@ -46,10 +46,10 @@ void main() {
 
     test('setFromCurrency updates state and triggers conversion', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setFromCurrency('GBP');
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 400));
 
       expect(viewModel.state.fromCurrency, 'GBP');
       expect(viewModel.state.status, ConversionStatus.success);
@@ -57,10 +57,10 @@ void main() {
 
     test('setToCurrency updates state and triggers conversion', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setToCurrency('JPY');
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 400));
 
       expect(viewModel.state.toCurrency, 'JPY');
       expect(viewModel.state.result, 149.5);
@@ -68,10 +68,10 @@ void main() {
 
     test('setAmount updates amount and recalculates result', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setAmount(10);
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 400));
 
       expect(viewModel.state.amount, 10.0);
       expect(viewModel.state.result, closeTo(9.2, 0.001)); // 10 * 0.92
@@ -79,10 +79,10 @@ void main() {
 
     test('swapCurrencies exchanges from and to', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.swapCurrencies();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 400));
 
       expect(viewModel.state.fromCurrency, 'EUR');
       expect(viewModel.state.toCurrency, 'USD');
@@ -90,10 +90,10 @@ void main() {
 
     test('setAmount to zero results in zero rate and result', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setAmount(0);
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 400));
 
       expect(viewModel.state.rate, 0);
       expect(viewModel.state.result, 0);
@@ -102,7 +102,7 @@ void main() {
     test('error state on network failure', () async {
       currencyRepo.shouldFail = true;
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       expect(viewModel.state.status, ConversionStatus.error);
       expect(viewModel.state.hasError, true);
@@ -111,7 +111,7 @@ void main() {
 
     test('saveConversion adds record to repository', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       await viewModel.saveConversion();
       expect(conversionRepo.getAll().length, 1);
@@ -119,10 +119,10 @@ void main() {
 
     test('saveConversion does nothing when rate is zero', () async {
       viewModel = createViewModel();
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 50));
 
       viewModel.setAmount(0);
-      await Future.delayed(Duration(milliseconds: 50));
+      await Future<void>.delayed(Duration(milliseconds: 400));
 
       await viewModel.saveConversion();
       expect(conversionRepo.getAll(), isEmpty);
