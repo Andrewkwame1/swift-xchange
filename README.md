@@ -315,4 +315,6 @@ Ordered by risk rather than by appeal.
 
 ## Licence
 
-No licence file is currently present. `pubspec.yaml` sets `publish_to: 'none'`, so the package is not intended for pub.dev. Add a `LICENSE` before distributing.
+MIT. See [LICENSE](LICENSE) for full terms. You are free to use, modify, and distribute this software for any purpose, provided you include the copyright notice and this licence in any copies.
+
+`pubspec.yaml` sets `publish_to: 'none'`, so the package is not intended for pub.dev.
