@@ -75,3 +75,10 @@ devtools_options.yaml
 
 # Coverage
 coverage/lcov.info
+
+# Documentation (keep README.md only)
+TECHNICAL_GUIDE.md
+SECURITY.md
+NON_DEVELOPER_GUIDE.md
+SwiftXchange_Defense_Deck.html
+session-*.md

@@ -1,248 +1,318 @@
-# SwitXchange
+# SwiftXchange
 
-A modern Flutter currency converter with live exchange rates, conversion history, and interactive trend charts.
+A Flutter currency converter with live rates, encrypted local history, and historical trend charts.
+
+Built as a layered-architecture exercise: the conversion UI is deliberately simple, and the engineering effort sits in provider resilience, state management, encrypted persistence, and test coverage.
+
+> **Package identifier:** `swit_xchange` · **Display name:** SwiftXchange · **Version:** 1.0.0+1
+> The package name in `pubspec.yaml` predates the display name and is retained to avoid breaking imports.
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **Framework** | Flutter · Dart SDK `^3.12.2` |
+| **Architecture** | Four layers — Screens → ViewModels → Repositories → Services |
+| **State management** | `provider` with immutable state objects |
+| **Currencies** | 43 |
+| **Tests** | 64 (38 unit · 22 widget · 4 integration) |
+| **Targets** | Android · iOS · Web · Windows |
+| **Rate sources** | Fawaz Ahmed currency-api (+ mirror) · Frankfurter v2 |
+| **API keys required** | None |
+
+---
 
 ## Features
 
-- **Live Currency Conversion** — real-time rates from the Frankfurter API
-- **41 Currencies** — USD, EUR, GBP, JPY, GHS, and 36 more with flag emojis
-- **Currency Picker** — searchable bottom sheet modal with Popular currencies section
-- **Conversion History** — locally saved records grouped by Today/Yesterday, swipe-to-delete, with search filtering
-- **Trend Charts** — interactive line chart (7/30/90 day + 1 year periods) with Market Sentiment
-- **Offline Support** — Hive-based local storage persists history across sessions
-- **Light & Dark Mode** — toggle between themes from the Settings dialog, preference persisted across sessions
-- **Security Hardened** — input validation, typed exceptions, request debouncing, AES-256 encrypted storage, certificate pinning, host allowlist, CI/CD pipeline
+| Feature | Status | Notes |
+|---|---|---|
+| Live conversion across 43 currencies | Complete | Debounced at 300 ms |
+| Searchable currency picker | Complete | Filters on code or name; four codes pinned under "Popular" |
+| Swap currencies | Complete | |
+| Conversion history | Complete | AES-256 encrypted, grouped Today / Yesterday / Older |
+| History search | Complete | Filters on currency code or amount |
+| Swipe-to-delete · clear all | Complete | Clear-all is confirmation-gated |
+| Trend chart (7 / 30 / 90 / 365 day) | Complete | Real ECB series via `fl_chart` |
+| Light & dark themes | Complete | Choice persisted to Hive |
+| Market rates table | **Partial** | Only *Interbank Mid* is real — see [Known limitations](#known-limitations) |
+| Market sentiment | **Simplistic** | Compares last value to first; nothing more |
+| Set Rate Alert | **Placeholder** | Button renders and taps, but no alert system exists |
 
-## Design System
-
-Built with Google's "Quiet Precision" design system featuring dual themes:
-
-### Dark Theme (Navy)
-- **Background** — `#1E2B36` scaffold, `#2A3B47` cards
-- **Accent** — `#3D5060` for selected states and borders
-- **Text** — `#EAF3EC` primary, `#8CA3AE` secondary
-
-### Light Theme
-- **Background** — `#F5F7F5` scaffold, `#FFFFFF` cards
-- **Accent** — `#2E6B45` for selected states and borders
-- **Text** — `#1C2B21` primary, `#5A7060` secondary
-
-### Shared
-- **Typography** — Poppins font family with hero numerals (40px/800 weight)
-- **Shapes** — Pill-shaped buttons, 20px rounded cards, circular icons
-- **Adaptive Colors** — All screens adapt automatically to the selected theme
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| State Management | Provider |
-| Local Storage | Hive + hive_flutter (AES-256 encrypted) |
-| HTTP Client | http (with PinnedHttpClient) |
-| Charts | fl_chart |
-| Date Formatting | intl |
-| Unique IDs | uuid |
-
-**API:** [Frankfurter](https://www.frankfurter.dev) (`/v1` prefix required) — free, no API key required, no rate limits. Data sourced from the European Central Bank.
-
-## Architecture
-
-Three-layer architecture following Separation of Concerns, Single Source of Truth (SSOT), and Unidirectional Data Flow (UDF).
-
-```
-UI Layer          ViewModel Layer       Data Layer
-(Screens/Widgets) → (ChangeNotifiers) → (Repositories → Services)
-     ↑ reads state     ↑ reads state        ↑ reads/writes
-     ↓ dispatches      ↓ dispatches
-     events up         events up
-```
-
-### Project Structure
-
-```
-lib/
-├── models/                          # Domain models + immutable state
-│   ├── currency.dart                # Currency entity (code, name, flag)
-│   ├── conversion_record.dart       # Conversion history record
-│   ├── converter_state.dart         # Immutable state for converter feature
-│   ├── history_state.dart           # Immutable state for history feature
-│   ├── trend_state.dart             # Immutable state for trend feature
-│   ├── app_theme.dart               # AppThemeMode enum (light, dark, system)
-│   └── app_exceptions.dart          # Typed exception hierarchy
-├── theme/                           # Theme infrastructure
-│   └── app_colors.dart              # Semantic color roles for light/dark themes
-├── services/                        # Stateless external API/DB wrappers
-│   ├── api_service.dart             # Frankfurter HTTP API client
-│   ├── storage_service.dart         # Hive local storage wrapper (AES-256 encrypted)
-│   └── pinned_http_client.dart      # Certificate pinning + host allowlist
-├── repositories/                    # SSOT — consumes Services, transforms to domain models
-│   ├── currency_repository.dart     # Exchange rate data access
-│   └── conversion_repository.dart   # Conversion history data access
-├── viewmodels/                      # ViewModel layer — consumes Repositories, emits immutable state
-│   ├── converter_viewmodel.dart     # Manages conversion state + business logic (300ms debounce)
-│   ├── history_viewmodel.dart       # Manages history CRUD
-│   ├── trend_viewmodel.dart         # Manages historical rate data + chart state (200ms debounce)
-│   └── theme_viewmodel.dart         # Manages dark/light theme state + Hive persistence
-├── widgets/                         # Shared reusable widgets
-│   └── settings_dialog.dart         # Settings dialog with dark mode toggle
-├── screens/                         # Pure UI — reads ViewModel state, dispatches events
-│   ├── home_screen.dart             # Main converter screen with dedicated ResultCard
-│   ├── currency_picker_screen.dart  # Searchable currency picker (adapts to theme)
-│   ├── history_screen.dart          # Conversion history with search, time grouping
-│   └── trend_screen.dart            # Line chart with period selector, menu/settings dialogs
-└── main.dart                        # App entry, dependency wiring, navigation, dual theme
-```
-
-### Principle Compliance
-
-| Principle | Implementation |
-|---|---|
-| **Separation of Concerns** | UI has zero business logic. ViewModels have zero UI code. Services are stateless wrappers. |
-| **Single Source of Truth** | Repositories own all domain data — caching, transformation, and mutation. |
-| **Unidirectional Data Flow** | State flows down (Repository → ViewModel → View). Events flow up (View → ViewModel → Repository). |
-| **UI as Function of State** | Each screen reads an immutable state object from its ViewModel and rebuilds reactively via `Consumer`. |
-
-## Security
-
-Comprehensive security hardening across 4 phases:
-
-| Area | Implementation |
-|---|---|
-| **Input Validation** | Currency code regex `^[A-Z]{3}$`, amount cap `1e15`, Content-Type checks, safe JSON decode |
-| **Typed Exceptions** | `CurrencyNotSupportedException`, `RateFetchException`, `HistoricalRateFetchException`, `DataCorruptionException` |
-| **Request Debouncing** | 300ms (converter), 200ms (trends) — prevents API abuse |
-| **Encrypted Storage** | AES-256 via `HiveAesCipher`, key wrapped in separate Hive box |
-| **Certificate Pinning** | `PinnedHttpClient` with host allowlist (4 domains), `badCertificateCallback` rejects invalid certs |
-| **Network Config** | `android:allowBackup="false"`, secure HTTP client injection |
-| **Static Analysis** | `strict-casts`, `strict-inference`, `strict-raw-types`, security lints |
-| **CI/CD** | Format → Analyze → Test → Build gates on every PR |
-
-See [SECURITY.md](SECURITY.md) for full details.
+---
 
 ## Screens
 
-### Home (Converter)
-- "Amount to exchange" label with `$` prefix input
-- From/To currency cards with flags and chevrons
-- Swap button between cards
-- Rate info pill showing live rate
-- Dedicated **ResultCard** displaying converted amount in large text (36px), with loading spinner, error state, and placeholder
-- Market Rates table (Our Buy Price, Our Sell Price, Interbank Mid)
-- Pill-shaped "Convert" button
+**Converter** — amount input, from/to cards with swap, and a dedicated result card with distinct idle, loading, error and success states. Below it a market-rates table. The Convert button *saves* to history; the result itself updates automatically as you type.
 
-### History
-- Adaptive theme colors matching the current mode
-- Records grouped by Today / Yesterday / Older
-- Weekly Volume visualization (MTWTFSS dots)
-- Swipe-to-delete with confirmation dialog
-- Working search button with real-time filtering
+**History** — saved conversions newest-first under Today / Yesterday / Older headings, with live search, swipe-to-delete, confirmation-gated clear-all, and a weekly activity strip.
 
-### Trends
-- Adaptive theme with `USD / EUR` pair header
-- Rate with percentage change pill
-- Period chips: 7D, 30D, 90D, 1Y
-- Interactive line chart with tooltips
-- Low/High (24h) values
-- Market Sentiment indicator (Bullish/Bearish)
-- Working "Set Rate Alert" button
-- Working menu and settings buttons
+**Trends** — line chart over a selectable window, with computed high/low and a sentiment pill. The settings gear opens a dialog holding the app version and the dark-mode switch.
 
-### Currency Picker
-- Adapts to current light/dark theme
-- Popular currencies section (USD, EUR, GBP, JPY)
-- All currencies list with flags and names
-- Search filtering by code or name
+---
 
-### Settings
-- Accessible from the Trend screen settings icon
-- About section with app version
-- Dark Mode toggle switch (persisted via Hive)
+## Data sources
+
+Two providers, each chosen for a different job.
+
+### Latest rates — CDN, with automatic failover
+
+```
+Primary   https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1
+Fallback  https://latest.currency-api.pages.dev/v1
+```
+
+The primary is edge-cached, so a read is typically faster than an origin API call. If it fails for any reason, `ApiService.getLatestRates` transparently retries the mirror. Callers above the service layer never learn which source answered.
+
+### Historical series — Frankfurter v2
+
+```
+GET https://api.frankfurter.dev/v2/rates?base={base}&quotes={target}&from={start}&to={end}
+```
+
+Sourced from European Central Bank reference rates. Used for the trend chart specifically because it returns a whole date range in a single request, whereas the CDN provider publishes daily snapshots.
+
+Neither provider requires an API key. Note that ECB reference rates publish once per working day — this is suitable for estimation, not for trading.
+
+---
+
+## Architecture
+
+Each layer may only call the one directly beneath it. No screen imports a service; no service imports a widget.
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ SCREENS          home · history · trend · currency_picker│
+│                  Pure presentation. No arithmetic, no I/O│
+├──────────────────────────────────────────────────────────┤
+│ VIEWMODELS       converter · history · trend · theme     │
+│                  ChangeNotifier. Owns state and logic    │
+├──────────────────────────────────────────────────────────┤
+│ REPOSITORIES     currency · conversion                   │
+│                  Single source of truth for each domain  │
+├──────────────────────────────────────────────────────────┤
+│ SERVICES         api · storage · pinned_http_client      │
+│                  Stateless adapters to network and disk  │
+└──────────────────────────────────────────────────────────┘
+
+State flows down.  Events flow up.
+```
+
+**Why it earns its keep.** The rate provider was migrated from a single Frankfurter v1 endpoint to a CDN primary with a mirror fallback, and not one ViewModel or screen changed — the rewrite stopped at the service layer. The same seam is what allows 60 of the 64 tests to run without a device or a network.
+
+### Principles
+
+| Principle | How it shows up |
+|---|---|
+| Separation of concerns | Screens contain no business logic; ViewModels contain no widgets |
+| Single source of truth | Repositories own domain data access |
+| Unidirectional data flow | State down via `Consumer`, events up via ViewModel methods |
+| UI as a function of state | Each screen renders one immutable state object |
+| Dependency injection | All dependencies constructed in `main()` and passed down |
+
+---
+
+## Project structure
+
+```
+lib/
+├── main.dart                        Composition root, theming, navigation
+├── models/
+│   ├── currency.dart                43 currencies (code, name, flag, symbol)
+│   ├── conversion_record.dart       A saved conversion + JSON round-trip
+│   ├── converter_state.dart         Immutable state + ConversionStatus
+│   ├── history_state.dart           Immutable state
+│   ├── trend_state.dart             Immutable state + chart geometry
+│   ├── app_theme.dart               AppThemeMode enum
+│   └── app_exceptions.dart          Four typed exceptions
+├── theme/
+│   └── app_colors.dart              Semantic colour roles for both themes
+├── services/
+│   ├── api_service.dart             Dual-provider rate client
+│   ├── storage_service.dart         Encrypted Hive wrapper
+│   └── pinned_http_client.dart      Host allowlist + cert rejection
+├── repositories/
+│   ├── currency_repository.dart     Rate data access
+│   └── conversion_repository.dart   History data access
+├── viewmodels/
+│   ├── converter_viewmodel.dart     Conversion logic, 300 ms debounce
+│   ├── history_viewmodel.dart       History CRUD + search
+│   ├── trend_viewmodel.dart         Historical data, 200 ms debounce
+│   └── theme_viewmodel.dart         Theme state + persistence
+├── widgets/
+│   ├── settings_dialog.dart         About + dark-mode switch
+│   └── swit_xchange_logo.dart       Brand mark (currently unused)
+└── screens/
+    ├── home_screen.dart             Converter
+    ├── history_screen.dart          History
+    ├── trend_screen.dart            Trends
+    └── currency_picker_screen.dart  Searchable picker sheet
+```
+
+Every file carries inline comments explaining the non-obvious decisions.
+
+---
+
+## Tech stack
+
+| Package | Version | Role |
+|---|---|---|
+| `provider` | ^6.1.2 | State management |
+| `hive` · `hive_flutter` | ^2.2.3 · ^1.1.0 | Encrypted local database |
+| `http` | ^1.2.0 | Network transport |
+| `fl_chart` | ^0.70.2 | Trend chart |
+| `intl` | ^0.20.2 | Date and number formatting |
+| `uuid` | ^4.5.1 | Record identifiers |
+| `flutter_lints` | ^6.0.0 | Lint rules (dev) |
+| `flutter_launcher_icons` | ^0.14.3 | Icon generation (dev) |
+
+---
+
+## Security
+
+| Control | Status | Implementation |
+|---|---|---|
+| Currency code validation | Enforced | `^[A-Z]{3}$` checked before any URL is built |
+| Amount bound | Enforced | Values above `1e15` rejected in `ConverterViewModel` |
+| Response validation | Enforced | Status code, `content-type` and safe JSON decode |
+| Typed exceptions | Enforced | Four distinct types, caught by name at call sites |
+| Encryption at rest | Enforced | AES-256 via `HiveAesCipher`; 32-byte key from `Random.secure()`, held in a separate box |
+| Host allowlist | Enforced | Four permitted domains; anything else throws before a socket opens |
+| Invalid certificate rejection | Enforced | `badCertificateCallback` returns `false` |
+| Request rate limiting | Enforced | Debounced dispatch (300 ms converter, 200 ms trends) |
+| Android backup | Enforced | `android:allowBackup="false"` |
+| Static analysis | Enforced | `strict-casts`, `strict-inference`, `strict-raw-types` + security lints |
+| **True certificate pinning** | **Not implemented** | See below |
+
+**On `PinnedHttpClient`.** Despite the name, this class does not pin a certificate or public key — there is no fingerprint comparison anywhere in it. It enforces the host allowlist and rejects invalid certificate chains, which is real transport hardening, but any valid certificate from any trusted CA for an allowlisted host is accepted. Its `catch` block also falls back to the unhardened inner client, so a failure in the hardened path silently downgrades the request. Both gaps are documented inline in the source.
+
+No account, no telemetry, no analytics. The app has no backend; the only outbound traffic is public rate lookups containing nothing about the user.
+
+---
 
 ## Testing
 
-60 tests across unit, widget, and integration layers using `flutter_test` and `integration_test`. Fakes over mocks for repository/service doubles.
-
 ```bash
-flutter test              # Run all unit + widget tests
-flutter test integration_test/  # Run integration tests
-flutter analyze           # Static analysis (0 issues)
+flutter test                    # 60 unit + widget tests
+flutter test integration_test/  # 4 integration tests
+flutter analyze                 # static analysis
 ```
 
-### Test Structure
+| Layer | Count | Coverage |
+|---|---|---|
+| Unit | 38 | Repositories and ViewModels — state transitions, swap, save, and every failure branch |
+| Widget | 22 | All four screens render correctly for a given state |
+| Integration | 4 | End-to-end on a device: input → convert → save → verify |
 
 ```
 test/
-├── fakes/                                    # Fake implementations for dependency injection
-│   ├── fake_currency_repository.dart         # In-memory fake for CurrencyRepository
-│   ├── fake_conversion_repository.dart       # In-memory fake for ConversionRepository
-│   └── test_data.dart                        # Sample ConversionRecord fixtures
-├── unit/                                     # Unit tests (38 tests)
-│   ├── currency_repository_test.dart         # 7 tests — rates, historical data, error handling
-│   ├── conversion_repository_test.dart       # 9 tests — CRUD operations, empty state, errors
-│   ├── converter_viewmodel_test.dart         # 10 tests — state transitions, swap, save, errors
-│   ├── history_viewmodel_test.dart           # 5 tests — load, delete, clear, loading state
-│   └── trend_viewmodel_test.dart             # 7 tests — fetch, period change, computed values
-├── widget/                                   # Widget tests (22 tests)
-│   ├── home_screen_test.dart                 # 7 tests — title, input, swap, convert, cards, rates
-│   ├── history_screen_test.dart              # 5 tests — header, empty state, records, dialog
-│   ├── trend_screen_test.dart                # 5 tests — pair header, chips, sentiment, alert
-│   └── currency_picker_screen_test.dart      # 5 tests — header, popular, search, close
+├── fakes/
+│   ├── fake_currency_repository.dart      In-memory, with a shouldFail flag
+│   ├── fake_conversion_repository.dart    In-memory
+│   └── test_data.dart                     Sample fixtures
+├── unit/
+│   ├── currency_repository_test.dart      7
+│   ├── conversion_repository_test.dart    9
+│   ├── converter_viewmodel_test.dart     10
+│   ├── history_viewmodel_test.dart        5
+│   └── trend_viewmodel_test.dart          7
+└── widget/
+    ├── home_screen_test.dart              7
+    ├── history_screen_test.dart           5
+    ├── trend_screen_test.dart             5
+    └── currency_picker_screen_test.dart   5
+
 integration_test/
-└── app_test.dart                             # 4 integration tests — full flow, swap, save, error
+└── app_test.dart                          4
 ```
 
-### Testing Approach
+**Fakes over mocks.** Test doubles are hand-written in-memory implementations rather than generated mocks — readable, steppable in a debugger, no extra dependency, and error-path testing is a one-line `shouldFail = true`.
 
-| Layer | What's Tested | How |
-|---|---|---|
-| **Unit** | Repositories, ViewModels | Fake implementations with controllable `shouldFail` flag |
-| **Widget** | Individual screens | Provider-wrapped screen rendering, UI element presence |
-| **Integration** | Full conversion flow | End-to-end: input → convert → save → verify |
+---
 
-## Getting Started
+## CI/CD
 
-### Prerequisites
+`.github/workflows/ci.yml` runs on every push and pull request to `main`, as three jobs:
 
-- Flutter SDK `^3.12.2`
-- Dart SDK `^3.12.2`
+**`analyze-and-test`** → `flutter pub get` → `dart format --set-exit-if-changed` → `flutter analyze --no-pub` → `flutter test --no-pub`
 
-### Installation
+**`build-android`** (needs `analyze-and-test`) → `flutter build apk --release` on Java 17
+
+**`build-ios`** (needs `analyze-and-test`) → `flutter build ios --release --no-codesign` on macOS
+
+`.github/dependabot.yml` opens weekly update PRs for pub packages and GitHub Actions.
+
+---
+
+## Getting started
+
+**Prerequisites** — Flutter (stable channel), Dart SDK `^3.12.2`.
 
 ```bash
-git clone https://github.com/your-username/swit_xchange.git
-cd swit_xchange
+git clone <your-repository-url>
+cd swift_xchange
 flutter pub get
 flutter run
 ```
 
-### Build
+No API key or `.env` file is needed.
+
+### Builds
 
 ```bash
-flutter build apk    # Android
-flutter build web    # Web
-flutter build ios    # iOS
+flutter build apk       # Android
+flutter build ios       # iOS
+flutter build web       # Web
+flutter build windows   # Windows
 ```
 
-## API Reference
+---
 
-**Frankfurter API** — `https://api.frankfurter.dev/v1`
+## Known limitations
 
-| Endpoint | Description |
+Recorded here because they are visible in the running app and a reader deserves to know which numbers are real.
+
+**Buy and Sell prices are simulated.** In the Converter's market-rates table, only *Interbank Mid* is a fetched rate. *Our Buy Price* is `rate × 1.012` and *Our Sell Price* is `rate × 0.988` — a hardcoded ±1.2 % spread illustrating what a dealer margin looks like. They are not quotes and no counterparty will trade at them. The caption "Live precision pricing enabled" beneath the table is decorative text.
+
+**Set Rate Alert does nothing.** The button is styled and responds, but its only effect is a "coming soon" snackbar. There is no threshold storage, background worker, or notification permission in the project.
+
+**Market sentiment is a two-point comparison.** Bullish/Bearish is decided by `values.last >= values.first`. It ignores volatility, magnitude and any reversal in between, and a perfectly flat rate reads Bullish.
+
+**No offline rate caching.** History reads offline, but rates are never cached — losing connectivity produces an error state rather than a stale-but-useful figure.
+
+**Trend pair is fixed.** The Trends screen is hardcoded to the `TrendState` defaults (USD/EUR). `TrendViewModel` already supports changing the pair; the UI does not expose it.
+
+**Poppins is not bundled.** `ThemeData.fontFamily` is set to `'Poppins'`, but no font file ships with the app and there is no `fonts:` section in `pubspec.yaml` or a `google_fonts` dependency. The app therefore renders in the platform default font. Either add the font assets or remove the declaration.
+
+**Dead code.** `DataCorruptionException` is declared but never thrown or caught — `StorageService.getConversions()` swallows corruption and returns an empty list instead. `SwitXchangeLogo` is a complete widget that nothing imports.
+
+**Chart edge case.** If every value in a window is identical, `TrendState.minY` and `maxY` collapse to the same number and the chart axis degenerates. Rare, but unhandled.
+
+---
+
+## Roadmap
+
+Ordered by risk rather than by appeal.
+
+1. **Correctness** — implement real public-key pinning and remove the fallback that bypasses it; label the simulated buy/sell figures in the UI; resolve the Poppins declaration; delete or wire up the dead code.
+2. **Resilience** — cache the last successful rate set with a fetched-at timestamp and serve stale-with-age on failure; add retry with backoff before failing over to the mirror.
+3. **Capability** — real rate alerts (threshold storage, background check, local notification); replace naive sentiment with a moving average and volatility band; user-selectable trend pair; CSV export of history.
+
+---
+
+## Documentation
+
+| File | Audience |
 |---|---|
-| `GET /v1/latest?base={from}&symbols={to}` | Latest exchange rate |
-| `GET /v1/{start}..{end}?base={from}&symbols={to}` | Historical rate range |
+| `README.md` | This file — developers |
+| `NON_DEVELOPER_GUIDE.md` | Non-technical readers; plain-English walkthrough |
+| `SwiftXchange_Defense_Deck.html` | Presentation deck (open in a browser; Ctrl+P for PDF) |
+| `TECHNICAL_GUIDE.md` | **Out of date** — describes a single Frankfurter v1 source and 41 currencies. Superseded by this file and the inline source comments |
+| `SECURITY.md` | **Partly out of date** — documents a shared `AppException` base class that does not exist in the code |
 
-No authentication required. No rate limits. The `/v1` prefix is required — requests without it return 404.
+---
 
-## CI/CD Pipeline
+## Licence
 
-**File**: `.github/workflows/ci.yml`
-
-Runs on every push/PR to `main`:
-1. **Format check** — `dart format --output=none --set-exit-if-changed .`
-2. **Static analysis** — `flutter analyze --no-pub` (fails on any issue)
-3. **Tests** — `flutter test --no-pub` (all 60 tests must pass)
-4. **Android build** — `flutter build apk --release`
-5. **iOS build** — `flutter build ios --release --no-codesign`
-
-**Dependabot**: `.github/dependabot.yml` — weekly updates for pub packages and GitHub Actions.
+No licence file is currently present. `pubspec.yaml` sets `publish_to: 'none'`, so the package is not intended for pub.dev. Add a `LICENSE` before distributing.

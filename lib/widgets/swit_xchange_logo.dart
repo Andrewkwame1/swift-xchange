@@ -36,9 +36,11 @@ class SwitXchangeLogo extends StatelessWidget {
     // The background stays dark in BOTH themes by design: the mark is a badge
     // rather than a text glyph, and inverting it made it vanish on the light
     // scaffold.
-    final bg = backgroundColor ??
+    final bg =
+        backgroundColor ??
         (isDark ? const Color(0xFF2A3B47) : const Color(0xFF1E2B36));
-    final primary = primaryAccent ??
+    final primary =
+        primaryAccent ??
         (isDark ? const Color(0xFF10B981) : const Color(0xFF2E6B45));
     final secondary = secondaryAccent ?? const Color(0xFFEAF3EC);
 
@@ -111,11 +113,7 @@ class _SwitXchangeLogoPainter extends CustomPainter {
     // Path 1: Top Curve (Left to Right, ending in downward arrow)
     final topPath = Path()
       ..moveTo(w * 0.2, h * 0.35)
-      ..cubicTo(
-        w * 0.2, h * 0.15,
-        w * 0.8, h * 0.15,
-        w * 0.8, h * 0.45,
-      );
+      ..cubicTo(w * 0.2, h * 0.15, w * 0.8, h * 0.15, w * 0.8, h * 0.45);
     canvas.drawPath(topPath, primaryPaint);
 
     // Arrowhead 1 on Top Curve
@@ -129,11 +127,7 @@ class _SwitXchangeLogoPainter extends CustomPainter {
     // Path 2: Bottom Curve (Right to Left, ending in upward arrow)
     final bottomPath = Path()
       ..moveTo(w * 0.8, h * 0.65)
-      ..cubicTo(
-        w * 0.8, h * 0.85,
-        w * 0.2, h * 0.85,
-        w * 0.2, h * 0.55,
-      );
+      ..cubicTo(w * 0.8, h * 0.85, w * 0.2, h * 0.85, w * 0.2, h * 0.55);
     canvas.drawPath(bottomPath, secondaryPaint);
 
     // Arrowhead 2 on Bottom Curve
