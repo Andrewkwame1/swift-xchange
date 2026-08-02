@@ -203,6 +203,15 @@ class HistoryScreen extends StatelessWidget {
                     );
                   }
 
+                  // Grouping compares calendar days, not elapsed hours: each
+                  // timestamp is truncated to year/month/day before the
+                  // comparison. A conversion at 23:59 and one at 00:01 are
+                  // correctly placed in different groups, which a simple
+                  // "less than 24 hours ago" check would get wrong.
+                  //
+                  // Uses local device time, so the grouping shifts if the user
+                  // crosses a time zone. Acceptable — the labels are meant to
+                  // read naturally, not to be an audit trail.
                   final now = DateTime.now();
                   final today = DateTime(now.year, now.month, now.day);
                   final yesterday = today.subtract(const Duration(days: 1));
@@ -238,6 +247,9 @@ class HistoryScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Each header is emitted only when its group has
+                        // content, so an empty "Yesterday" heading never
+                        // appears above nothing.
                         if (todayRecords.isNotEmpty) ...[
                           _SectionHeader(title: 'Today'),
                           ...todayRecords.map((r) => _HistoryTile(record: r)),

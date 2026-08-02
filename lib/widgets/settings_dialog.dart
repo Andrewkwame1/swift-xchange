@@ -6,6 +6,8 @@ import '../theme/app_colors.dart';
 class SettingsDialog extends StatelessWidget {
   const SettingsDialog({super.key});
 
+  // Static helper so callers do not have to know the builder signature —
+  // the Trends screen just calls SettingsDialog.show(context).
   static void show(BuildContext context) {
     showDialog<void>(context: context, builder: (_) => const SettingsDialog());
   }
@@ -13,7 +15,14 @@ class SettingsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+
+    // watch() not read(): the switch must repaint the moment the theme flips,
+    // while the dialog is still open. read() would leave it showing the old
+    // position until the dialog was dismissed and reopened.
     final themeVm = context.watch<ThemeViewModel>();
+
+    // Uses the *resolved* brightness, so under AppThemeMode.system the switch
+    // reflects what the user is actually seeing rather than the stored enum.
     final isDark = themeVm.isDark;
 
     return AlertDialog(

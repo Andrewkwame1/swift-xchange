@@ -1,7 +1,15 @@
+/// A supported currency. Static reference data, not fetched from anywhere —
+/// names, flags and symbols do not change, so shipping them avoids a network
+/// round-trip just to populate the picker.
+///
+/// 43 entries are defined below. README.md says 41; this list is correct.
 class Currency {
   final String code;
   final String name;
   final String flag;
+
+  // Display symbol ($, EUR, GBP) for the amount field. Distinct from `code`,
+  // because several currencies share a symbol while codes are unique.
   final String symbol;
 
   const Currency({
@@ -11,6 +19,13 @@ class Currency {
     required this.symbol,
   });
 
+  // Flags are written as escaped Unicode regional-indicator pairs rather than
+  // pasted emoji, so the source file stays pure ASCII and cannot be mangled
+  // by an editor or a diff tool with the wrong encoding.
+  //
+  // Order here drives the picker's "All Currencies" list only. The "Popular"
+  // section is a separate explicit allowlist (_popularCodes in
+  // currency_picker_screen.dart), so reordering this list will not change it.
   static const List<Currency> allCurrencies = [
     Currency(
       code: 'USD',
@@ -272,6 +287,10 @@ class Currency {
     ),
   ];
 
+  // Returns null rather than throwing for an unknown code. Callers are UI
+  // getters (ConverterState.fromCurrencyObj and friends) that render a
+  // fallback when the lookup misses, so a null is easier to handle than an
+  // exception mid-build.
   static Currency? findByCode(String code) {
     try {
       return allCurrencies.firstWhere((c) => c.code == code);
@@ -280,10 +299,14 @@ class Currency {
     }
   }
 
+  // Identity is the code alone — name, flag and symbol are presentation
+  // detail. This lets two Currency instances describing USD compare equal,
+  // which is what DropdownButton and Set membership rely on.
   @override
   bool operator ==(Object other) =>
       identical(this, other) || other is Currency && code == other.code;
 
+  // Must be overridden alongside == or hash-based collections break.
   @override
   int get hashCode => code.hashCode;
 }

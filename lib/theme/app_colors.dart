@@ -1,5 +1,15 @@
 import 'package:flutter/material.dart';
 
+/// Semantic colour roles for the two themes.
+///
+/// Widgets ask for a *role* (`colors.textPrimary`) rather than a literal hex
+/// value. That indirection is the whole point: adding or retuning a theme
+/// touches only this file, and no widget contains a Color(0xFF...) that would
+/// look wrong in the other mode.
+///
+/// The currencyPicker* roles exist because that sheet sits above the scaffold
+/// with its own surface treatment, and reusing `surface` there made it
+/// disappear into the background in light mode.
 abstract class ColorPalette {
   final Color scaffold;
   final Color surface;
@@ -102,10 +112,17 @@ class _LightColors extends ColorPalette {
       );
 }
 
+/// Single entry point every widget uses: `AppColors.of(context)`.
 class AppColors {
+  // Both palettes are const singletons, so switching themes allocates
+  // nothing — it just returns the other instance.
   static const _DarkColors _dark = _DarkColors();
   static const _LightColors _light = _LightColors();
 
+  // Keys off Theme.of(context).brightness rather than reading ThemeViewModel
+  // directly. That keeps this file free of any Provider dependency, and means
+  // it resolves correctly under AppThemeMode.system, where the active
+  // brightness comes from the OS rather than from our own enum.
   static ColorPalette of(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark ? _dark : _light;
   }

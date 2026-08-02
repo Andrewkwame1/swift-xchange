@@ -7,6 +7,12 @@ import '../widgets/settings_dialog.dart';
 import '../viewmodels/trend_viewmodel.dart';
 import '../models/trend_state.dart';
 
+/// Trends screen.
+///
+/// LIMITATION: the currency pair is fixed at the TrendState defaults
+/// (USD/EUR) — the period chips are adjustable but the pair is not exposed
+/// anywhere in this UI, even though TrendViewModel already supports changing
+/// it via setFromCurrency / setToCurrency.
 class TrendScreen extends StatelessWidget {
   const TrendScreen({super.key});
 
@@ -16,6 +22,8 @@ class TrendScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: colors.scaffold,
       body: SafeArea(
+        // Consumer sits here, below Scaffold, so a data change repaints only
+        // the content and not the whole page structure.
         child: Consumer<TrendViewModel>(
           builder: (context, vm, _) {
             final state = vm.state;
@@ -349,6 +357,17 @@ class _TrendContent extends StatelessWidget {
                       color: colors.accent,
                       borderRadius: BorderRadius.circular(20),
                     ),
+                    // NAIVE INDICATOR: compares only the last value to the
+                    // first. That is the entire calculation.
+                    //
+                    // It ignores everything in between — volatility, the size
+                    // of the move, and any reversal within the window. A pair
+                    // that crashed and then recovered by a fraction still
+                    // reads 'Bullish'. A flat rate reads 'Bullish' too,
+                    // because the comparison is >=.
+                    //
+                    // Adequate as a visual cue; not analysis. A moving average
+                    // with a volatility band would be the honest version.
                     child: Text(
                       values.last >= values.first ? 'Bullish' : 'Bearish',
                       style: TextStyle(
@@ -367,6 +386,19 @@ class _TrendContent extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               height: 56,
+              // -------------------------------------------------------------
+              // PLACEHOLDER: this feature does not exist.
+              //
+              // The button is fully styled and responds to taps, but its only
+              // effect is the snackbar below. There is no threshold storage,
+              // no background monitoring and no notification permission
+              // anywhere in the project. The user will never be alerted.
+              //
+              // Implementing it needs: a persisted threshold per pair, a
+              // background worker (workmanager or equivalent), and
+              // flutter_local_notifications. Until then the button arguably
+              // promises more than the app delivers.
+              // -------------------------------------------------------------
               child: ElevatedButton.icon(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(

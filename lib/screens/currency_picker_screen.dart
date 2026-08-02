@@ -12,8 +12,13 @@ class CurrencyPickerScreen extends StatefulWidget {
 class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
   String _searchQuery = '';
 
+  // Explicit allowlist rather than "the first four in Currency.allCurrencies",
+  // so reordering that list cannot silently change what appears here.
   static const _popularCodes = ['USD', 'EUR', 'GBP', 'JPY'];
 
+  // Matches on code OR name, so both "GBP" and "Pound" find the same entry.
+  // Filtering 43 static items on each keystroke is cheap enough to do inline;
+  // this would need debouncing only if the list came from the network.
   List<Currency> get _filteredCurrencies {
     if (_searchQuery.isEmpty) return Currency.allCurrencies;
     return Currency.allCurrencies
@@ -145,6 +150,9 @@ class _CurrencyPickerScreenState extends State<CurrencyPickerScreen> {
                   controller: scrollController,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
+                    // Popular section is hidden once searching starts —
+                    // otherwise USD could appear twice, once here and once in
+                    // the results below.
                     if (_searchQuery.isEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.symmetric(

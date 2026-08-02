@@ -2,6 +2,11 @@ import '../models/currency.dart';
 
 enum TrendStatus { idle, loading, success, error }
 
+/// Immutable state for the Trends screen, plus all the chart geometry.
+///
+/// The min/max/high/low values are computed here rather than in the widget so
+/// the axis bounds are always derived from the exact data being plotted, and
+/// so they can be unit-tested without rendering a chart.
 class TrendState {
   final String fromCurrency;
   final String toCurrency;
@@ -26,11 +31,20 @@ class TrendState {
   bool get hasError => status == TrendStatus.error;
   bool get hasData => historicalRates.isNotEmpty;
 
+  // The API returns an unordered map. Dates are ISO 8601, so a plain string
+  // sort is chronologically correct and avoids parsing every key.
   List<String> get sortedDates => historicalRates.keys.toList()..sort();
 
   List<double> get sortedValues =>
       sortedDates.map((d) => historicalRates[d]!).toList();
 
+  // 15% headroom above and below the data, so the line never touches the edge
+  // of the chart frame. Exchange rates move within a narrow band, and without
+  // padding a normal week would render as a flat line pinned to the border.
+  //
+  // EDGE CASE: if every value in the window is identical the range is zero,
+  // padding collapses, and minY == maxY. fl_chart draws a degenerate axis.
+  // Rare in practice (it needs a completely static rate) but unhandled.
   double get minY {
     if (sortedValues.isEmpty) return 0;
     final min = sortedValues.reduce((a, b) => a < b ? a : b);
@@ -45,6 +59,8 @@ class TrendState {
     return max + range * 0.15;
   }
 
+  // All three guard against an empty series, which is the state during the
+  // first load and after a failed fetch — reduce() on an empty list throws.
   double get currentValue => sortedValues.isNotEmpty ? sortedValues.last : 0;
   double get highValue => sortedValues.isNotEmpty
       ? sortedValues.reduce((a, b) => a > b ? a : b)

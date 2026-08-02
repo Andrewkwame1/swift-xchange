@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 /// A custom vector icon widget representing the SwitXchange brand.
 ///
 /// Draws two interlocking currency exchange arcs forming a stylized 'S' shape.
+///
+/// UNUSED: nothing in lib/ imports this widget. The screens draw their headers
+/// with Material icons instead. Keep it if the brand mark is going into the
+/// app bars, otherwise delete it — an unused widget still has to be maintained
+/// through every theme change.
 class SwitXchangeLogo extends StatelessWidget {
   final double size;
   final bool showBackground;
@@ -24,6 +29,13 @@ class SwitXchangeLogo extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    // Note this widget resolves its own colours instead of using
+    // AppColors.of(context), because every parameter is overridable — it has
+    // to render correctly on surfaces outside the standard palette too.
+    //
+    // The background stays dark in BOTH themes by design: the mark is a badge
+    // rather than a text glyph, and inverting it made it vanish on the light
+    // scaffold.
     final bg = backgroundColor ??
         (isDark ? const Color(0xFF2A3B47) : const Color(0xFF1E2B36));
     final primary = primaryAccent ??

@@ -1,3 +1,9 @@
+/// One saved conversion. Stored as JSON inside the encrypted Hive box, so
+/// both directions of serialisation live here alongside the fields.
+///
+/// `rate` is kept as well as `result` on purpose: the result alone cannot be
+/// audited later, and a stored rate lets a past conversion be re-checked
+/// without another network call.
 class ConversionRecord {
   final String id;
   final String fromCurrency;
@@ -17,6 +23,8 @@ class ConversionRecord {
     required this.timestamp,
   });
 
+  // ISO 8601 for the timestamp: sortable as a plain string and unambiguous
+  // across time zones, unlike a locale-formatted date.
   Map<String, dynamic> toJson() => {
     'id': id,
     'fromCurrency': fromCurrency,
@@ -27,6 +35,9 @@ class ConversionRecord {
     'timestamp': timestamp.toIso8601String(),
   };
 
+  // Every field falls back to a default rather than throwing. A single record
+  // written by an older build, or partially corrupted, degrades into a
+  // readable row instead of taking down the whole history load.
   factory ConversionRecord.fromJson(Map<String, dynamic> json) {
     return ConversionRecord(
       id: json['id'] as String? ?? '',
@@ -39,6 +50,9 @@ class ConversionRecord {
     );
   }
 
+  // Falls back to now() on an unparseable value. The record keeps its place
+  // in the list, but note the trade-off: a corrupted timestamp silently
+  // becomes "today" and will group under Today in the History screen.
   static DateTime _parseTimestamp(dynamic value) {
     if (value is String) {
       try {

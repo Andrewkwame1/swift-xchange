@@ -13,13 +13,26 @@ import 'screens/home_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/trend_screen.dart';
 
+/// Composition root: the one place in the app where concrete dependencies are
+/// constructed. Everything below receives its collaborators through its
+/// constructor and never news up its own, which is what allows tests to
+/// substitute fakes at any level of the stack.
 void main() async {
+  // Required before any plugin call — storageService.init() below touches
+  // platform channels to find the app's documents directory.
   WidgetsFlutterBinding.ensureInitialized();
 
   final apiService = ApiService();
   final storageService = StorageService();
+
+  // Awaited before runApp() because ThemeViewModel reads the saved theme
+  // synchronously in its constructor. Without this the first frame would
+  // paint in the default dark theme and then visibly snap to the user's
+  // choice.
   await storageService.init();
 
+  // Services are wrapped in repositories here, so no widget ever holds a
+  // reference to a service directly.
   final currencyRepository = CurrencyRepository(apiService: apiService);
   final conversionRepository = ConversionRepository(
     storageService: storageService,
@@ -50,6 +63,9 @@ class SwitXchangeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        // ThemeViewModel is listed first and consumed outside MaterialApp,
+        // because a theme change has to rebuild MaterialApp itself — not just
+        // the screens inside it.
         ChangeNotifierProvider(
           create: (_) => ThemeViewModel(storageService: storageService),
         ),
@@ -111,6 +127,8 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
+  // Held as const instances and indexed rather than rebuilt on each tap, so
+  // switching tabs does not discard and recreate the screens.
   final _screens = const [HomeScreen(), HistoryScreen(), TrendScreen()];
 
   @override
@@ -125,6 +143,12 @@ class _MainNavigationState extends State<MainNavigation> {
         ),
         child: NavigationBar(
           selectedIndex: _currentIndex,
+          // Reloading history on tab select is the seam that keeps the two
+          // screens in sync: a conversion saved on the Converter screen shows
+          // up here without either screen referencing the other.
+          //
+          // read() not watch() — this is a one-off action in a callback, and
+          // watch() outside build() would throw.
           onDestinationSelected: (index) {
             setState(() => _currentIndex = index);
             if (index == 1) {

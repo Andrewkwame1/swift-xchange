@@ -273,6 +273,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Column(
                       children: [
+                        // ---------------------------------------------------
+                        // WARNING: TWO OF THESE THREE FIGURES ARE SIMULATED.
+                        //
+                        // Only 'Interbank Mid' below is a real fetched rate.
+                        // Buy and Sell are the mid rate multiplied by a
+                        // hardcoded +/-1.2% to demonstrate what a dealer
+                        // spread looks like. They are NOT quotes, they do not
+                        // come from any counterparty, and no institution will
+                        // trade at them.
+                        //
+                        // Anyone reusing this screen must either wire in a
+                        // real bid/ask feed or label these as illustrative in
+                        // the UI. Presenting them unlabelled next to a genuine
+                        // rate is misleading.
+                        // ---------------------------------------------------
                         _RateRow(label: 'Type', value: 'Rate', isHeader: true),
                         Divider(color: colors.divider, height: 20),
                         _RateRow(
@@ -293,6 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               : '\u2014',
                         ),
                         const SizedBox(height: 12),
+                        // The only genuine figure in this table.
                         _RateRow(
                           label: 'Interbank Mid',
                           value: state.rate > 0
@@ -304,6 +320,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
 
                   const SizedBox(height: 12),
+                  // Decorative copy, not a statement of fact — nothing in the
+                  // app enables or disables any pricing mode. Consider
+                  // removing it, given the simulated figures above.
                   Text(
                     'Live precision pricing enabled.',
                     style: TextStyle(
@@ -318,9 +337,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(
                     width: double.infinity,
                     height: 56,
+                    // NOTE: this button SAVES, it does not calculate. The
+                    // result is already live on screen by the time it is
+                    // tappable, because conversion is debounce-triggered on
+                    // input. Disabled while loading or before a rate exists,
+                    // via state.canSave.
                     child: ElevatedButton(
                       onPressed: state.canSave
                           ? () async {
+                              // Messenger captured BEFORE the await. Using
+                              // context afterwards risks referencing a widget
+                              // that has since been unmounted.
                               final messenger = ScaffoldMessenger.of(context);
                               await vm.saveConversion();
                               if (mounted) {
