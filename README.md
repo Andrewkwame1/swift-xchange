@@ -317,4 +317,6 @@ Ordered by risk rather than by appeal.
 
 MIT. See [LICENSE](LICENSE) for full terms. You are free to use, modify, and distribute this software for any purpose, provided you include the copyright notice and this licence in any copies.
 
+**Copyright © 2026 Jihan Kichoussi**
+
 `pubspec.yaml` sets `publish_to: 'none'`, so the package is not intended for pub.dev.
